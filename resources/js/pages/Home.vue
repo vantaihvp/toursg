@@ -81,7 +81,7 @@ const moments = [
                     <img
                         src="/images/home/sl1.webp"
                         alt="Explore Saigon the retro way"
-                        class="h-auto w-full rounded-2xl object-cover shadow-2xl ring-1 ring-black/5"
+                        class="h-auto w-full"
                     />
                 </div>
             </div>
@@ -93,44 +93,31 @@ const moments = [
                 <div class="grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
                     <!-- Vintage rides -->
                     <div class="flex flex-col items-center px-3 text-center lg:border-r lg:border-dashed lg:border-line">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" class="h-9 w-9 text-teal">
-                            <path d="M3.5 13.5l1.6-4.2A2.2 2.2 0 017.2 8h7.6a2.2 2.2 0 012.1 1.3l1.6 4.2M3 13.5h18M5 13.5v2.2m14-2.2v2.2M9 8V6.2h6V8" />
-                            <circle cx="7.5" cy="16" r="1.5" /><circle cx="16.5" cy="16" r="1.5" />
-                        </svg>
+                        <img src="/images/home/icon1.webp" alt="Vintage Rides" class="h-12 w-12 object-contain" />
                         <h3 class="mt-3 font-display text-sm font-bold uppercase tracking-wide text-ink">Vintage Rides</h3>
                         <p class="mt-1 text-xs text-ink/60">Classic cars, timeless vibes</p>
                     </div>
                     <!-- Local flavors -->
                     <div class="flex flex-col items-center px-3 text-center lg:border-r lg:border-dashed lg:border-line">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" class="h-9 w-9 text-mustard">
-                            <path d="M4 11h16M5 11a7 7 0 0014 0M9 11V7.5m3 3.5V7m3 4V7.5M8 18.5h8" />
-                        </svg>
+                        <img src="/images/home/icon2.webp" alt="Local Flavors" class="h-12 w-12 object-contain" />
                         <h3 class="mt-3 font-display text-sm font-bold uppercase tracking-wide text-ink">Local Flavors</h3>
                         <p class="mt-1 text-xs text-ink/60">Authentic tastes, local favorites</p>
                     </div>
                     <!-- Hidden gems -->
                     <div class="flex flex-col items-center px-3 text-center lg:border-r lg:border-dashed lg:border-line">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" class="h-9 w-9 text-teal">
-                            <rect x="3.5" y="8" width="17" height="11" rx="2" />
-                            <path d="M8.5 8l1.2-2h4.6l1.2 2" /><circle cx="12" cy="13.5" r="3" />
-                        </svg>
+                        <img src="/images/home/icon3.webp" alt="Hidden Gems" class="h-12 w-12 object-contain" />
                         <h3 class="mt-3 font-display text-sm font-bold uppercase tracking-wide text-ink">Hidden Gems</h3>
                         <p class="mt-1 text-xs text-ink/60">Explore offbeat and unique spots</p>
                     </div>
                     <!-- Local stories -->
                     <div class="flex flex-col items-center px-3 text-center lg:border-r lg:border-dashed lg:border-line">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" class="h-9 w-9 text-teal">
-                            <path d="M9 4.8L3.7 6.6v12.6L9 17.4l6 1.8 5.3-1.8V5.4L15 6.6 9 4.8zM9 4.8v12.6m6-10.8v12.6" />
-                            <circle cx="16.5" cy="8.5" r="1.4" fill="#c34a24" stroke="none" />
-                        </svg>
+                        <img src="/images/home/icon4.webp" alt="Local Stories" class="h-12 w-12 object-contain" />
                         <h3 class="mt-3 font-display text-sm font-bold uppercase tracking-wide text-ink">Local Stories</h3>
                         <p class="mt-1 text-xs text-ink/60">Fun, friendly &amp; knowledgeable guides</p>
                     </div>
                     <!-- Made with love -->
                     <div class="flex flex-col items-center px-3 text-center">
-                        <svg viewBox="0 0 24 24" class="h-9 w-9 text-rust-soft">
-                            <path fill="currentColor" d="M12 20s-6.5-4.35-8.5-8.2C2 9 3.6 6 6.6 6c1.8 0 2.9 1 3.4 2 .5-1 1.6-2 3.4-2 3 0 4.6 3 3.1 5.8C18.5 15.65 12 20 12 20z" />
-                        </svg>
+                        <img src="/images/home/icon5.webp" alt="Made with Love" class="h-12 w-12 object-contain" />
                         <h3 class="mt-3 font-display text-sm font-bold uppercase tracking-wide text-ink">Made with Love</h3>
                         <p class="mt-1 text-xs text-ink/60">Proudly LGBTQ+ owned &amp; operated</p>
                     </div>
