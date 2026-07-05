@@ -51,6 +51,7 @@ const routes = [
             { path: 'posts', name: 'admin.posts', component: () => import('../pages/admin/PostList.vue') },
             { path: 'posts/create', name: 'admin.posts.create', component: () => import('../pages/admin/PostEditor.vue') },
             { path: 'posts/:id/edit', name: 'admin.posts.edit', component: () => import('../pages/admin/PostEditor.vue'), props: true },
+            { path: 'settings', name: 'admin.settings', component: () => import('../pages/admin/Settings.vue'), meta: { requiresAdmin: true } },
         ],
     },
 ];

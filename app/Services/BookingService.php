@@ -17,12 +17,18 @@ use Illuminate\Support\Facades\Mail;
  */
 class BookingService
 {
-    /** Price per person per tour (USD). */
+    /** Default price per person per tour (USD) when no setting is stored. */
     public const PRICE_PER_PERSON = 185;
 
     public function __construct(
         private readonly BookingRepositoryInterface $bookings,
+        private readonly SettingsService $settings,
     ) {}
+
+    private function pricePerPerson(): float
+    {
+        return (float) $this->settings->get('booking', 'price_per_person', self::PRICE_PER_PERSON);
+    }
 
     /**
      * @param  array<string, mixed>  $filters
@@ -36,7 +42,8 @@ class BookingService
     {
         $guests = max(1, $data->guests());
         $rate = $this->discountRate($guests);
-        $perTour = $guests * self::PRICE_PER_PERSON;
+        $price = $this->pricePerPerson();
+        $perTour = $guests * $price;
         $subtotal = count($data->tours) * $perTour;
         $discount = round($subtotal * $rate / 100, 2);
 
@@ -52,7 +59,7 @@ class BookingService
             'adults' => $data->adults,
             'children' => $data->children,
             'tours' => $data->tours,
-            'price_per_person' => self::PRICE_PER_PERSON,
+            'price_per_person' => $price,
             'discount_rate' => $rate,
             'subtotal' => $subtotal,
             'discount' => $discount,

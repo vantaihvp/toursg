@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\PostController;
+use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\TourController;
 use App\Http\Controllers\Api\TourImageController;
 use Illuminate\Support\Facades\Route;
@@ -75,4 +76,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('bookings/{booking}', [BookingController::class, 'show']);
     Route::match(['put', 'patch'], 'bookings/{booking}', [BookingController::class, 'update']);
     Route::delete('bookings/{booking}', [BookingController::class, 'destroy']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Settings
+|--------------------------------------------------------------------------
+*/
+Route::get('settings/public', [SettingsController::class, 'publicSettings']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('settings', [SettingsController::class, 'index']);
+    Route::match(['put', 'patch'], 'settings', [SettingsController::class, 'update']);
+    Route::post('settings/test-email', [SettingsController::class, 'testEmail']);
 });

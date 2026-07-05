@@ -13,12 +13,13 @@ const { user } = storeToRefs(auth);
 
 const sidebarOpen = ref(false);
 
-const nav = [
+const nav = computed(() => [
     { to: '/admin', label: 'Tổng quan', icon: 'dashboard', exact: true },
     { to: '/admin/tours', label: 'Quản lý tour', icon: 'map', exact: false },
     { to: '/admin/bookings', label: 'Đơn đặt tour', icon: 'tag', exact: false },
     { to: '/admin/posts', label: 'Bài viết', icon: 'info', exact: false },
-];
+    ...(auth.isAdmin ? [{ to: '/admin/settings', label: 'Cài đặt', icon: 'settings', exact: false }] : []),
+]);
 
 function isActive(item) {
     return item.exact ? route.path === item.to : route.path.startsWith(item.to);
@@ -32,6 +33,7 @@ const crumbs = computed(() => {
         'admin.tours.create': ['Quản lý tour', 'Thêm tour'],
         'admin.tours.edit': ['Quản lý tour', 'Chỉnh sửa'],
         'admin.bookings': ['Đơn đặt tour'],
+        'admin.settings': ['Cài đặt'],
         'admin.posts': ['Bài viết'],
         'admin.posts.create': ['Bài viết', 'Viết bài mới'],
         'admin.posts.edit': ['Bài viết', 'Chỉnh sửa'],
