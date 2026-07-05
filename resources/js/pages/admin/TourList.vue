@@ -1,87 +1,227 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useToursStore } from '../../stores/tours';
 import { useAuthStore } from '../../stores/auth';
+import { useToast } from '../../composables/useToast';
+import AppIcon from '../../components/AppIcon.vue';
+import Badge from '../../components/ui/Badge.vue';
 
 const store = useToursStore();
 const auth = useAuthStore();
+const toast = useToast();
 const { items, loading, error } = storeToRefs(store);
 const { isAdmin } = storeToRefs(auth);
 
+const search = ref('');
 const deletingId = ref(null);
+const confirmTour = ref(null);
+
+const filtered = computed(() => {
+    const q = search.value.trim().toLowerCase();
+    if (!q) return items.value;
+    return items.value.filter(
+        (t) => t.name.toLowerCase().includes(q) || (t.slug ?? '').toLowerCase().includes(q),
+    );
+});
 
 onMounted(() => store.fetch({ per_page: 50 }));
 
-async function remove(tour) {
-    if (!confirm(`Xoá tour "${tour.name}"?`)) return;
+function durationColor(days) {
+    if (days <= 2) return 'emerald';
+    if (days <= 5) return 'amber';
+    return 'indigo';
+}
+
+async function confirmDelete() {
+    const tour = confirmTour.value;
+    if (!tour) return;
     deletingId.value = tour.id;
     try {
         await store.remove(tour.id);
+        toast.success(`Đã xoá tour "${tour.name}".`);
     } catch (e) {
-        alert(e.response?.data?.message ?? 'Không xoá được tour.');
+        toast.error(e.response?.data?.message ?? 'Không xoá được tour.');
     } finally {
         deletingId.value = null;
+        confirmTour.value = null;
     }
 }
 </script>
 
 <template>
-    <div>
-        <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold">Quản lý tour</h1>
+    <div class="space-y-6">
+        <!-- Header -->
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Quản lý tour</h1>
+                <p class="mt-1 text-sm text-slate-500">
+                    {{ filtered.length }} tour{{ search ? ' khớp tìm kiếm' : '' }}
+                </p>
+            </div>
             <RouterLink
                 to="/admin/tours/create"
-                class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+                class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-500"
             >
-                + Thêm tour
+                <AppIcon name="plus" class="h-4 w-4" /> Thêm tour
             </RouterLink>
         </div>
 
-        <p v-if="loading" class="mt-6 text-gray-500">Đang tải…</p>
-        <p v-else-if="error" class="mt-6 text-red-600">{{ error }}</p>
+        <!-- Card -->
+        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <!-- Toolbar -->
+            <div class="border-b border-slate-100 p-4">
+                <div class="relative max-w-sm">
+                    <AppIcon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                        v-model="search"
+                        type="text"
+                        placeholder="Tìm theo tên hoặc slug…"
+                        class="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-sm transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                    />
+                </div>
+            </div>
 
-        <div v-else class="mt-6 overflow-x-auto rounded-xl border border-gray-200 bg-white">
-            <table class="min-w-full divide-y divide-gray-200 text-sm">
-                <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
-                    <tr>
-                        <th class="px-4 py-3">Tên tour</th>
-                        <th class="px-4 py-3">Giá</th>
-                        <th class="px-4 py-3">Số ngày</th>
-                        <th class="px-4 py-3 text-right">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    <tr v-for="tour in items" :key="tour.id" class="hover:bg-gray-50">
-                        <td class="px-4 py-3">
-                            <p class="font-medium text-gray-900">{{ tour.name }}</p>
-                            <p class="text-xs text-gray-400">{{ tour.slug }}</p>
-                        </td>
-                        <td class="px-4 py-3 text-indigo-600">{{ tour.price_formatted }}</td>
-                        <td class="px-4 py-3">{{ tour.duration_days }}</td>
-                        <td class="px-4 py-3 text-right">
-                            <RouterLink
-                                :to="`/admin/tours/${tour.id}/edit`"
-                                class="text-indigo-600 hover:underline"
-                            >
-                                Sửa
-                            </RouterLink>
-                            <button
-                                v-if="isAdmin"
-                                class="ml-4 text-red-600 hover:underline disabled:opacity-50"
-                                :disabled="deletingId === tour.id"
-                                @click="remove(tour)"
-                            >
-                                {{ deletingId === tour.id ? 'Đang xoá…' : 'Xoá' }}
-                            </button>
-                        </td>
-                    </tr>
-                    <tr v-if="!items.length">
-                        <td colspan="4" class="px-4 py-8 text-center text-gray-400">Chưa có tour nào.</td>
-                    </tr>
-                </tbody>
-            </table>
+            <!-- Error -->
+            <p v-if="error" class="px-6 py-4 text-sm text-rose-600">{{ error }}</p>
+
+            <!-- Table -->
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            <th class="px-6 py-3">Tour</th>
+                            <th class="px-6 py-3">Giá</th>
+                            <th class="px-6 py-3">Thời lượng</th>
+                            <th class="px-6 py-3 text-right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <!-- Skeleton -->
+                        <template v-if="loading">
+                            <tr v-for="i in 6" :key="'sk' + i">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="h-10 w-10 animate-pulse rounded-lg bg-slate-100"></div>
+                                        <div class="space-y-2">
+                                            <div class="h-3 w-40 animate-pulse rounded bg-slate-100"></div>
+                                            <div class="h-2.5 w-24 animate-pulse rounded bg-slate-100"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4"><div class="h-3 w-20 animate-pulse rounded bg-slate-100"></div></td>
+                                <td class="px-6 py-4"><div class="h-5 w-16 animate-pulse rounded-full bg-slate-100"></div></td>
+                                <td class="px-6 py-4"><div class="ml-auto h-3 w-16 animate-pulse rounded bg-slate-100"></div></td>
+                            </tr>
+                        </template>
+
+                        <!-- Rows -->
+                        <template v-else-if="filtered.length">
+                            <tr v-for="tour in filtered" :key="tour.id" class="group transition hover:bg-slate-50">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-indigo-500/10 to-violet-500/10 text-indigo-600">
+                                            <AppIcon name="map" class="h-5 w-5" />
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="truncate font-medium text-slate-900">{{ tour.name }}</p>
+                                            <p class="truncate text-xs text-slate-400">{{ tour.slug }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 font-semibold text-slate-900">{{ tour.price_formatted }}</td>
+                                <td class="px-6 py-4">
+                                    <Badge :color="durationColor(tour.duration_days)">
+                                        <AppIcon name="clock" class="h-3.5 w-3.5" /> {{ tour.duration_days }} ngày
+                                    </Badge>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center justify-end gap-1">
+                                        <RouterLink
+                                            :to="`/admin/tours/${tour.id}/edit`"
+                                            class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600"
+                                        >
+                                            <AppIcon name="pencil" class="h-4 w-4" /> Sửa
+                                        </RouterLink>
+                                        <button
+                                            v-if="isAdmin"
+                                            class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                                            :disabled="deletingId === tour.id"
+                                            @click="confirmTour = tour"
+                                        >
+                                            <AppIcon name="trash" class="h-4 w-4" /> Xoá
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </template>
+
+                        <!-- Empty -->
+                        <tr v-else>
+                            <td colspan="4" class="px-6 py-16">
+                                <div class="flex flex-col items-center text-center">
+                                    <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                                        <AppIcon name="map" class="h-7 w-7" />
+                                    </div>
+                                    <p class="mt-4 font-medium text-slate-900">
+                                        {{ search ? 'Không tìm thấy tour phù hợp' : 'Chưa có tour nào' }}
+                                    </p>
+                                    <p class="mt-1 text-sm text-slate-400">
+                                        {{ search ? 'Thử từ khoá khác.' : 'Tạo tour đầu tiên để bắt đầu.' }}
+                                    </p>
+                                    <RouterLink
+                                        v-if="!search"
+                                        to="/admin/tours/create"
+                                        class="mt-4 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+                                    >
+                                        <AppIcon name="plus" class="h-4 w-4" /> Thêm tour
+                                    </RouterLink>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
+
+        <!-- Delete confirm modal -->
+        <Transition
+            enter-active-class="transition duration-150"
+            enter-from-class="opacity-0"
+            enter-to-class="opacity-100"
+            leave-active-class="transition duration-100"
+            leave-from-class="opacity-100"
+            leave-to-class="opacity-0"
+        >
+            <div v-if="confirmTour" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" @click.self="confirmTour = null">
+                <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+                        <AppIcon name="trash" class="h-6 w-6" />
+                    </div>
+                    <h3 class="mt-4 text-lg font-bold text-slate-900">Xoá tour?</h3>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Bạn sắp xoá <span class="font-semibold text-slate-700">{{ confirmTour.name }}</span>.
+                        Hành động này không thể hoàn tác.
+                    </p>
+                    <div class="mt-6 flex justify-end gap-3">
+                        <button
+                            class="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
+                            @click="confirmTour = null"
+                        >
+                            Huỷ
+                        </button>
+                        <button
+                            class="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:opacity-60"
+                            :disabled="deletingId"
+                            @click="confirmDelete"
+                        >
+                            <span v-if="deletingId" class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+                            {{ deletingId ? 'Đang xoá…' : 'Xoá tour' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </Transition>
     </div>
 </template>

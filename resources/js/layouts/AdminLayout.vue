@@ -1,16 +1,46 @@
 <script setup>
-import { RouterLink, RouterView, useRouter } from 'vue-router';
+import { computed, ref } from 'vue';
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useAuthStore } from '../stores/auth';
+import AppIcon from '../components/AppIcon.vue';
+import ToastHost from '../components/ToastHost.vue';
 
 const auth = useAuthStore();
 const router = useRouter();
-const { user, isAdmin } = storeToRefs(auth);
+const route = useRoute();
+const { user } = storeToRefs(auth);
+
+const sidebarOpen = ref(false);
 
 const nav = [
-    { to: '/admin', label: 'Tổng quan', exact: true },
-    { to: '/admin/tours', label: 'Quản lý tour', exact: false },
+    { to: '/admin', label: 'Tổng quan', icon: 'dashboard', exact: true },
+    { to: '/admin/tours', label: 'Quản lý tour', icon: 'map', exact: false },
 ];
+
+function isActive(item) {
+    return item.exact ? route.path === item.to : route.path.startsWith(item.to);
+}
+
+// Breadcrumb derived from the matched route.
+const crumbs = computed(() => {
+    const map = {
+        'admin.dashboard': ['Tổng quan'],
+        'admin.tours': ['Quản lý tour'],
+        'admin.tours.create': ['Quản lý tour', 'Thêm tour'],
+        'admin.tours.edit': ['Quản lý tour', 'Chỉnh sửa'],
+    };
+    return map[route.name] ?? [];
+});
+
+const initials = computed(() =>
+    (user.value?.name ?? '?')
+        .split(' ')
+        .map((w) => w[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase(),
+);
 
 async function logout() {
     await auth.logout();
@@ -19,46 +49,131 @@ async function logout() {
 </script>
 
 <template>
-    <div class="flex min-h-screen bg-gray-100 text-gray-900">
-        <aside class="hidden w-64 shrink-0 flex-col border-r border-gray-200 bg-white sm:flex">
-            <div class="border-b border-gray-200 px-6 py-5">
-                <RouterLink to="/" class="text-lg font-bold text-indigo-600">Tour SG</RouterLink>
-                <p class="mt-1 text-xs text-gray-500">Bảng điều khiển</p>
+    <div class="min-h-screen bg-slate-50 text-slate-900">
+        <!-- Mobile overlay -->
+        <div
+            v-if="sidebarOpen"
+            class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"
+            @click="sidebarOpen = false"
+        ></div>
+
+        <!-- Sidebar -->
+        <aside
+            :class="[
+                'fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-slate-900 transition-transform duration-200 lg:translate-x-0',
+                sidebarOpen ? 'translate-x-0' : '-translate-x-full',
+            ]"
+        >
+            <div class="flex h-16 items-center gap-3 border-b border-white/5 px-6">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-indigo-500 to-violet-500 shadow-lg shadow-indigo-500/30">
+                    <AppIcon name="pin" class="h-5 w-5 text-white" />
+                </div>
+                <div>
+                    <p class="text-sm font-bold tracking-tight text-white">Tour SG</p>
+                    <p class="text-[11px] text-slate-400">Bảng điều khiển</p>
+                </div>
             </div>
-            <nav class="flex-1 space-y-1 p-4 text-sm font-medium">
+
+            <nav class="flex-1 space-y-1 px-3 py-4">
+                <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Menu</p>
                 <RouterLink
                     v-for="item in nav"
                     :key="item.to"
                     :to="item.to"
-                    :class="[
-                        'block rounded-lg px-3 py-2 hover:bg-indigo-50 hover:text-indigo-600',
-                        ($route.path === item.to || (!item.exact && $route.path.startsWith(item.to)))
-                            ? 'bg-indigo-50 text-indigo-600'
-                            : 'text-gray-700',
-                    ]"
+                    class="group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition"
+                    :class="isActive(item)
+                        ? 'bg-white/10 text-white'
+                        : 'text-slate-300 hover:bg-white/5 hover:text-white'"
+                    @click="sidebarOpen = false"
                 >
+                    <span
+                        v-if="isActive(item)"
+                        class="absolute inset-y-1.5 left-0 w-1 rounded-r-full bg-indigo-400"
+                    ></span>
+                    <AppIcon :name="item.icon" class="h-5 w-5" />
                     {{ item.label }}
                 </RouterLink>
+
+                <p class="px-3 pb-2 pt-5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Khác</p>
+                <RouterLink
+                    to="/"
+                    class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
+                >
+                    <AppIcon name="external" class="h-5 w-5" />
+                    Xem trang chủ
+                </RouterLink>
             </nav>
+
+            <!-- User card -->
+            <div class="border-t border-white/5 p-3">
+                <div class="flex items-center gap-3 rounded-xl bg-white/5 p-3">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-full bg-linear-to-br from-indigo-500 to-violet-500 text-xs font-bold text-white">
+                        {{ initials }}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-sm font-semibold text-white">{{ user?.name }}</p>
+                        <p class="truncate text-[11px] text-slate-400">{{ user?.role_label }}</p>
+                    </div>
+                    <button
+                        class="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+                        title="Đăng xuất"
+                        @click="logout"
+                    >
+                        <AppIcon name="logout" class="h-5 w-5" />
+                    </button>
+                </div>
+            </div>
         </aside>
 
-        <div class="flex min-w-0 flex-1 flex-col">
-            <header class="flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
-                <h1 class="text-sm font-semibold text-gray-500">CMS Quản trị Tour</h1>
-                <div class="flex items-center gap-4 text-sm">
-                    <span class="text-gray-600">
-                        {{ user?.name }}
-                        <span class="ml-1 rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
-                            {{ user?.role_label }}
-                        </span>
-                    </span>
-                    <button class="text-red-600 hover:underline" @click="logout">Đăng xuất</button>
+        <!-- Main -->
+        <div class="lg:pl-64">
+            <header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/80 px-4 backdrop-blur sm:px-6">
+                <div class="flex items-center gap-3">
+                    <button
+                        class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
+                        @click="sidebarOpen = true"
+                    >
+                        <AppIcon name="menu" class="h-5 w-5" />
+                    </button>
+                    <nav class="flex items-center gap-1.5 text-sm">
+                        <span class="font-medium text-slate-400">CMS</span>
+                        <template v-for="(c, i) in crumbs" :key="i">
+                            <AppIcon name="chevron" class="h-3.5 w-3.5 text-slate-300" />
+                            <span :class="i === crumbs.length - 1 ? 'font-semibold text-slate-900' : 'text-slate-400'">
+                                {{ c }}
+                            </span>
+                        </template>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button class="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100">
+                        <AppIcon name="bell" class="h-5 w-5" />
+                        <span class="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
+                    </button>
+                    <div class="hidden items-center gap-2 rounded-lg py-1 pl-1 pr-2 sm:flex">
+                        <div class="flex h-8 w-8 items-center justify-center rounded-full bg-linear-to-br from-indigo-500 to-violet-500 text-xs font-bold text-white">
+                            {{ initials }}
+                        </div>
+                        <span class="text-sm font-medium text-slate-700">{{ user?.name }}</span>
+                    </div>
                 </div>
             </header>
 
-            <main class="flex-1 overflow-y-auto p-6">
-                <RouterView />
+            <main class="p-4 sm:p-6 lg:p-8">
+                <RouterView v-slot="{ Component }">
+                    <Transition
+                        mode="out-in"
+                        enter-active-class="transition duration-200 ease-out"
+                        enter-from-class="translate-y-1 opacity-0"
+                        enter-to-class="translate-y-0 opacity-100"
+                    >
+                        <component :is="Component" />
+                    </Transition>
+                </RouterView>
             </main>
         </div>
+
+        <ToastHost />
     </div>
 </template>
