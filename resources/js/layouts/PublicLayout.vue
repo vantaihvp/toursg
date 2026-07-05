@@ -4,6 +4,7 @@ import { RouterLink, RouterView } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useAuthStore } from '../stores/auth';
 import BrandBadge from '../components/BrandBadge.vue';
+import ToastHost from '../components/ToastHost.vue';
 
 const auth = useAuthStore();
 const { canManageContent } = storeToRefs(auth);
@@ -62,12 +63,12 @@ const nav = [
                         CMS
                     </RouterLink>
 
-                    <a
-                        href="#popular"
+                    <RouterLink
+                        to="/booking"
                         class="rounded-md bg-rust px-4 py-2.5 text-xs font-bold tracking-wide text-cream-soft shadow-sm transition hover:bg-rust-soft"
                     >
                         BOOK A TOUR
-                    </a>
+                    </RouterLink>
 
                     <button class="rounded-md p-2 text-ink lg:hidden" @click="mobileOpen = !mobileOpen">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-6 w-6"><path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
@@ -155,5 +156,7 @@ const nav = [
                 </div>
             </div>
         </footer>
+
+        <ToastHost />
     </div>
 </template>

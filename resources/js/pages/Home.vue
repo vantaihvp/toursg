@@ -66,13 +66,13 @@ const moments = [
                     </p>
 
                     <div class="mt-7 flex flex-wrap items-center gap-4">
-                        <a
-                            href="#popular"
+                        <RouterLink
+                            to="/booking"
                             class="inline-flex items-center gap-2 rounded-md bg-teal px-6 py-3 text-sm font-bold tracking-wide text-cream-soft shadow-md transition hover:bg-teal-ink"
                         >
                             BOOK A TOUR
                             <span class="text-lg">→</span>
-                        </a>
+                        </RouterLink>
                         <a
                             href="#site-footer"
                             class="inline-flex items-center gap-2 rounded-md border-2 border-rust px-6 py-2.5 text-sm font-bold tracking-wide text-rust transition hover:bg-rust hover:text-cream-soft"
