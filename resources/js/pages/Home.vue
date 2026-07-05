@@ -24,14 +24,8 @@ onMounted(async () => {
     }
 });
 
-const moments = [
-    { emoji: '🚗', rot: '-4deg', bg: 'linear-gradient(160deg,#dfe7d2,#c7dbe4)' },
-    { emoji: '👥', rot: '3deg', bg: 'linear-gradient(160deg,#e8c39a,#e7d1a6)' },
-    { emoji: '🚌', rot: '-2deg', bg: 'linear-gradient(160deg,#bcd9d3,#e7d9b4)' },
-    { emoji: '🍲', rot: '4deg', bg: 'linear-gradient(160deg,#e7d1a6,#d8c39a)' },
-    { emoji: '🏛️', rot: '-3deg', bg: 'linear-gradient(160deg,#c7dbe4,#e9dcc0)' },
-    { emoji: '🏮', rot: '2deg', bg: 'linear-gradient(160deg,#e9a05a,#e7c07b)' },
-];
+// Tạm thời dùng chung 1 ảnh cho tất cả moments.
+const moments = Array.from({ length: 6 }, () => '/storage/tours/9/gmpSXiOTeTR9U9Fhl37TJT4puhRIWoaTK9xKOIkJ.webp');
 </script>
 
 <template>
@@ -192,19 +186,18 @@ const moments = [
                 <p class="font-display text-xs font-bold uppercase tracking-[0.3em] text-ink/60">From our journeys</p>
             </div>
 
-            <div class="flex flex-wrap justify-center gap-3 sm:gap-4">
+            <div class="grid grid-cols-6 gap-2 sm:gap-4">
                 <div
-                    v-for="(m, i) in moments"
+                    v-for="(src, i) in moments"
                     :key="i"
-                    class="rounded-sm bg-white p-1.5 shadow-md ring-1 ring-black/5 transition hover:z-10 hover:scale-105"
-                    :style="{ transform: `rotate(${m.rot})` }"
+                    class="group overflow-hidden rounded-xl bg-white p-1.5 shadow-md ring-1 ring-black/5"
                 >
-                    <div
-                        class="flex h-24 w-32 items-center justify-center overflow-hidden rounded-sm text-4xl sm:h-28 sm:w-40"
-                        :style="{ background: m.bg }"
-                    >
-                        {{ m.emoji }}
-                    </div>
+                    <img
+                        :src="src"
+                        alt="Moment from our journeys"
+                        loading="lazy"
+                        class="aspect-square w-full rounded-lg object-cover transition duration-500 group-hover:scale-105"
+                    />
                 </div>
             </div>
         </section>
