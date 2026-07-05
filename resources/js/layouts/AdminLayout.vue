@@ -17,6 +17,7 @@ const nav = computed(() => [
     { to: '/admin', label: 'Tổng quan', icon: 'dashboard', exact: true },
     { to: '/admin/tours', label: 'Quản lý tour', icon: 'map', exact: false },
     { to: '/admin/bookings', label: 'Đơn đặt tour', icon: 'tag', exact: false },
+    { to: '/admin/reports', label: 'Báo cáo', icon: 'chart', exact: false },
     { to: '/admin/posts', label: 'Bài viết', icon: 'info', exact: false },
     ...(auth.isAdmin ? [{ to: '/admin/settings', label: 'Cài đặt', icon: 'settings', exact: false }] : []),
 ]);
@@ -33,6 +34,7 @@ const crumbs = computed(() => {
         'admin.tours.create': ['Quản lý tour', 'Thêm tour'],
         'admin.tours.edit': ['Quản lý tour', 'Chỉnh sửa'],
         'admin.bookings': ['Đơn đặt tour'],
+        'admin.reports': ['Báo cáo'],
         'admin.settings': ['Cài đặt'],
         'admin.posts': ['Bài viết'],
         'admin.posts.create': ['Bài viết', 'Viết bài mới'],

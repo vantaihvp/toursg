@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\PostController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\TourController;
 use App\Http\Controllers\Api\TourImageController;
@@ -89,4 +90,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('settings', [SettingsController::class, 'index']);
     Route::match(['put', 'patch'], 'settings', [SettingsController::class, 'update']);
     Route::post('settings/test-email', [SettingsController::class, 'testEmail']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Reports
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('reports/tours', [ReportController::class, 'tours']);
 });
