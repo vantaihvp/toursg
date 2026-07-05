@@ -5,8 +5,24 @@ có phân quyền. Toàn bộ trong một repo, cùng origin.
 
 ## Ngăn xếp
 
-- **Backend**: Laravel 13, Sanctum (cookie/session auth), SQLite (mặc định).
+- **Backend**: Laravel 13, Sanctum (cookie/session auth), MySQL 8 (Docker).
 - **Frontend**: Vue 3, Vue Router, Pinia, axios, Tailwind CSS 4, Vite.
+
+## Database
+
+MySQL 8 chạy bằng Docker Compose ([docker-compose.yml](docker-compose.yml)),
+cổng host **3307** (tránh đụng MariaDB của Laradock ở 3306). Dữ liệu lưu trong
+volume `tour-db-data`. Kèm **Adminer** để xem DB tại `http://localhost:8082`
+(server: `db`, user: `tour`, pass: `secret`).
+
+```bash
+docker compose up -d          # khởi động MySQL + Adminer
+docker compose down           # dừng (giữ dữ liệu)
+docker compose down -v        # dừng + xoá dữ liệu
+```
+
+Thông tin kết nối (đã cấu hình sẵn trong `.env`): host `127.0.0.1`, port `3307`,
+database `tour`, user `tour`, password `secret`.
 
 ## Kiến trúc & Design Patterns (backend)
 
@@ -52,7 +68,7 @@ Frontend cũng có tầng gateway riêng: `resources/js/services/**` (axios) →
 composer install
 npm install
 cp .env.example .env && php artisan key:generate   # nếu chưa có .env
-touch database/database.sqlite
+docker compose up -d                                # MySQL 8 + Adminer
 php artisan migrate:fresh --seed
 
 # Dev (chạy song song PHP + queue + Vite):
