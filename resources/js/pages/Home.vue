@@ -38,9 +38,9 @@ const moments = [
     <div>
         <!-- ============ HERO ============ -->
         <section class="pb-6 pt-2">
-            <div class="grid items-center gap-8 lg:grid-cols-2">
+            <div class="grid items-center gap-8 lg:grid-cols-12">
                 <!-- Left copy -->
-                <div class="relative">
+                <div class="relative lg:col-span-4">
                     <p class="font-script text-3xl text-teal sm:text-4xl">
                         <span class="mr-2 text-mustard">✦</span>Explore
                     </p>
@@ -77,46 +77,12 @@ const moments = [
                 </div>
 
                 <!-- Right framed photo -->
-                <div class="relative mx-auto w-full max-w-lg">
-                    <!-- paperclip -->
-                    <svg viewBox="0 0 24 24" class="absolute -top-5 left-16 z-20 h-14 w-14 -rotate-6 text-slate-400/80">
-                        <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-                              d="M15 7.5v9a3 3 0 01-6 0V6.5a2 2 0 014 0v9.5a1 1 0 01-2 0V8" />
-                    </svg>
-
-                    <div class="rotate-[-1.5deg] rounded-sm bg-white p-3 shadow-2xl ring-1 ring-black/5">
-                        <div
-                            class="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-sm"
-                            style="background: linear-gradient(180deg,#a9d2dc 0%,#e6d6b2 55%,#d3bd93 100%)"
-                        >
-                            <span class="absolute left-6 top-6 text-4xl opacity-70">🏛️</span>
-                            <span class="absolute right-6 top-8 text-2xl opacity-60">🌴</span>
-                            <span class="drop-shadow-lg" style="font-size:120px">🚙</span>
-                            <span class="absolute bottom-6 rounded bg-white/90 px-2 py-0.5 text-[11px] font-bold tracking-widest text-ink shadow">
-                                51A-160.66
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- small polaroid -->
-                    <div class="absolute -bottom-8 -right-2 z-10 w-40 rotate-6 rounded-sm bg-white p-2 pb-5 shadow-xl ring-1 ring-black/5 sm:-right-8">
-                        <div
-                            class="flex aspect-square items-center justify-center overflow-hidden rounded-sm text-4xl"
-                            style="background: linear-gradient(160deg,#cfe0d8,#e7d3a8)"
-                        >
-                            🏙️
-                        </div>
-                        <p class="mt-1 text-center font-script text-sm text-rust">Saigon, timeless charm</p>
-                    </div>
-
-                    <!-- postage stamp -->
-                    <div class="absolute -bottom-4 -left-4 hidden -rotate-6 rounded-sm border-2 border-dashed border-teal/40 bg-cream-soft p-1 shadow sm:block">
-                        <div class="flex h-16 w-16 flex-col items-center justify-center rounded-sm bg-teal/10 text-center">
-                            <span class="text-xl">📮</span>
-                            <span class="text-[7px] font-bold tracking-wider text-teal-ink">SAIGON</span>
-                            <span class="text-[6px] tracking-wider text-ink/60">VIETNAM</span>
-                        </div>
-                    </div>
+                <div class="relative w-full lg:col-span-8">
+                    <img
+                        src="/images/home/sl1.webp"
+                        alt="Explore Saigon the retro way"
+                        class="h-auto w-full rounded-2xl object-cover shadow-2xl ring-1 ring-black/5"
+                    />
                 </div>
             </div>
         </section>
