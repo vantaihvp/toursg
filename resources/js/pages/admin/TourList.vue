@@ -120,7 +120,7 @@ async function confirmDelete() {
                             <tr v-for="i in 6" :key="'sk' + i">
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
-                                        <div class="h-10 w-10 animate-pulse rounded-lg bg-slate-100"></div>
+                                        <div class="h-10 w-14 animate-pulse rounded-md bg-slate-100"></div>
                                         <div class="space-y-2">
                                             <div class="h-3 w-40 animate-pulse rounded bg-slate-100"></div>
                                             <div class="h-2.5 w-24 animate-pulse rounded bg-slate-100"></div>
@@ -138,8 +138,11 @@ async function confirmDelete() {
                             <tr v-for="tour in items" :key="tour.id" class="group transition hover:bg-slate-50">
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
-                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-indigo-500/10 to-violet-500/10 text-indigo-600">
-                                            <AppIcon name="map" class="h-5 w-5" />
+                                        <div class="h-10 w-14 shrink-0 overflow-hidden rounded-md bg-slate-100">
+                                            <img v-if="tour.image_url" :src="tour.image_url" :alt="tour.name" class="h-full w-full object-cover" />
+                                            <div v-else class="flex h-full w-full items-center justify-center bg-linear-to-br from-indigo-500/10 to-violet-500/10 text-indigo-400">
+                                                <AppIcon name="map" class="h-5 w-5" />
+                                            </div>
                                         </div>
                                         <div class="min-w-0">
                                             <p class="truncate font-medium text-slate-900">{{ tour.name }}</p>
