@@ -34,7 +34,18 @@ class PostController extends Controller
             onlyPublished: ! $wantsAll,
         );
 
-        return PostResource::collection($posts);
+        $collection = PostResource::collection($posts);
+
+        // Global status counts for the CMS filter tabs.
+        if ($wantsAll) {
+            $collection->additional(['counts' => [
+                'all' => Post::query()->count(),
+                'published' => Post::query()->where('status', 'published')->count(),
+                'draft' => Post::query()->where('status', 'draft')->count(),
+            ]]);
+        }
+
+        return $collection;
     }
 
     public function showBySlug(string $slug): PostResource

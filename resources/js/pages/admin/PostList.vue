@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useAuthStore } from '../../stores/auth';
@@ -7,41 +7,55 @@ import { useToast } from '../../composables/useToast';
 import postApi from '../../services/postApi';
 import AppIcon from '../../components/AppIcon.vue';
 import Badge from '../../components/ui/Badge.vue';
+import Pagination from '../../components/ui/Pagination.vue';
 
+const PER_PAGE = 10;
 const auth = useAuthStore();
 const { isAdmin } = storeToRefs(auth);
 const toast = useToast();
 
 const posts = ref([]);
+const meta = ref(null);
+const counts = ref({ all: 0, published: 0, draft: 0 });
 const loading = ref(true);
 const search = ref('');
 const tab = ref('all');
+const page = ref(1);
 const confirm = ref(null);
 const deleting = ref(null);
+let searchTimer = null;
 
 async function load() {
     loading.value = true;
     try {
-        const res = await postApi.list({ all: 1, per_page: 100 });
+        const res = await postApi.list({
+            all: 1,
+            per_page: PER_PAGE,
+            page: page.value,
+            status: tab.value !== 'all' ? tab.value : undefined,
+            search: search.value.trim() || undefined,
+        });
         posts.value = res.data ?? [];
+        meta.value = res.meta ?? null;
+        if (res.counts) counts.value = res.counts;
     } finally {
         loading.value = false;
     }
 }
 onMounted(load);
 
-const counts = computed(() => ({
-    all: posts.value.length,
-    published: posts.value.filter((p) => p.status === 'published').length,
-    draft: posts.value.filter((p) => p.status === 'draft').length,
-}));
-
-const filtered = computed(() => {
-    let list = posts.value;
-    if (tab.value !== 'all') list = list.filter((p) => p.status === tab.value);
-    const q = search.value.trim().toLowerCase();
-    if (q) list = list.filter((p) => p.title.toLowerCase().includes(q));
-    return list;
+function pickTab(id) {
+    tab.value = id;
+    page.value = 1;
+    load();
+}
+function changePage(p) {
+    page.value = p;
+    load();
+}
+watch(search, () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { page.value = 1; load(); }, 350);
 });
 
 async function doDelete() {
@@ -49,8 +63,9 @@ async function doDelete() {
     deleting.value = p.id;
     try {
         await postApi.remove(p.id);
-        posts.value = posts.value.filter((x) => x.id !== p.id);
         toast.success('Đã xoá bài viết.');
+        if (posts.value.length === 1 && page.value > 1) page.value -= 1;
+        load();
     } catch (e) {
         toast.error(e.response?.data?.message ?? 'Không xoá được.');
     } finally {
@@ -71,7 +86,7 @@ const tabs = [
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900">Bài viết</h1>
-                <p class="mt-1 text-sm text-slate-500">{{ filtered.length }} bài viết</p>
+                <p class="mt-1 text-sm text-slate-500">{{ meta?.total ?? 0 }} bài viết</p>
             </div>
             <RouterLink to="/admin/posts/create" class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500">
                 <AppIcon name="plus" class="h-4 w-4" /> Viết bài mới
@@ -82,7 +97,7 @@ const tabs = [
             <!-- Toolbar: status tabs + search -->
             <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex gap-4 text-sm">
-                    <button v-for="t in tabs" :key="t.id" class="font-medium transition" :class="tab === t.id ? 'text-indigo-600' : 'text-slate-400 hover:text-slate-600'" @click="tab = t.id">
+                    <button v-for="t in tabs" :key="t.id" class="font-medium transition" :class="tab === t.id ? 'text-indigo-600' : 'text-slate-400 hover:text-slate-600'" @click="pickTab(t.id)">
                         {{ t.label }} <span class="text-slate-400">({{ counts[t.id] }})</span>
                     </button>
                 </div>
@@ -107,8 +122,8 @@ const tabs = [
                         <template v-if="loading">
                             <tr v-for="i in 4" :key="i"><td colspan="5" class="px-6 py-4"><div class="h-4 w-full animate-pulse rounded bg-slate-100"></div></td></tr>
                         </template>
-                        <template v-else-if="filtered.length">
-                            <tr v-for="p in filtered" :key="p.id" class="group hover:bg-slate-50">
+                        <template v-else-if="posts.length">
+                            <tr v-for="p in posts" :key="p.id" class="group hover:bg-slate-50">
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
                                         <div class="h-10 w-14 shrink-0 overflow-hidden rounded-md bg-slate-100">
@@ -139,6 +154,8 @@ const tabs = [
                     </tbody>
                 </table>
             </div>
+
+            <Pagination v-if="!loading" :meta="meta" @change="changePage" />
         </div>
 
         <!-- delete confirm -->

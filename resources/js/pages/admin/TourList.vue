@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useToursStore } from '../../stores/tours';
@@ -7,26 +7,40 @@ import { useAuthStore } from '../../stores/auth';
 import { useToast } from '../../composables/useToast';
 import AppIcon from '../../components/AppIcon.vue';
 import Badge from '../../components/ui/Badge.vue';
+import Pagination from '../../components/ui/Pagination.vue';
 
+const PER_PAGE = 10;
 const store = useToursStore();
 const auth = useAuthStore();
 const toast = useToast();
-const { items, loading, error } = storeToRefs(store);
+const { items, meta, loading, error } = storeToRefs(store);
 const { isAdmin } = storeToRefs(auth);
 
 const search = ref('');
+const page = ref(1);
 const deletingId = ref(null);
 const confirmTour = ref(null);
+let searchTimer = null;
 
-const filtered = computed(() => {
-    const q = search.value.trim().toLowerCase();
-    if (!q) return items.value;
-    return items.value.filter(
-        (t) => t.name.toLowerCase().includes(q) || (t.slug ?? '').toLowerCase().includes(q),
-    );
+function fetchPage() {
+    store.fetch({ page: page.value, per_page: PER_PAGE, search: search.value.trim() || undefined });
+}
+
+// Debounced server-side search — reset to first page on new query.
+watch(search, () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+        page.value = 1;
+        fetchPage();
+    }, 350);
 });
 
-onMounted(() => store.fetch({ per_page: 50 }));
+function changePage(p) {
+    page.value = p;
+    fetchPage();
+}
+
+onMounted(fetchPage);
 
 function durationColor(days) {
     if (days <= 2) return 'emerald';
@@ -41,6 +55,9 @@ async function confirmDelete() {
     try {
         await store.remove(tour.id);
         toast.success(`Đã xoá tour "${tour.name}".`);
+        // If we removed the last row on a page, step back a page.
+        if (items.value.length === 0 && page.value > 1) page.value -= 1;
+        fetchPage();
     } catch (e) {
         toast.error(e.response?.data?.message ?? 'Không xoá được tour.');
     } finally {
@@ -57,7 +74,7 @@ async function confirmDelete() {
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900">Quản lý tour</h1>
                 <p class="mt-1 text-sm text-slate-500">
-                    {{ filtered.length }} tour{{ search ? ' khớp tìm kiếm' : '' }}
+                    {{ meta?.total ?? 0 }} tour{{ search ? ' khớp tìm kiếm' : '' }}
                 </p>
             </div>
             <RouterLink
@@ -117,8 +134,8 @@ async function confirmDelete() {
                         </template>
 
                         <!-- Rows -->
-                        <template v-else-if="filtered.length">
-                            <tr v-for="tour in filtered" :key="tour.id" class="group transition hover:bg-slate-50">
+                        <template v-else-if="items.length">
+                            <tr v-for="tour in items" :key="tour.id" class="group transition hover:bg-slate-50">
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
                                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-indigo-500/10 to-violet-500/10 text-indigo-600">
@@ -183,6 +200,8 @@ async function confirmDelete() {
                     </tbody>
                 </table>
             </div>
+
+            <Pagination v-if="!loading" :meta="meta" @change="changePage" />
         </div>
 
         <!-- Delete confirm modal -->
