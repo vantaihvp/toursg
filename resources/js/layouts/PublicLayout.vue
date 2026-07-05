@@ -21,7 +21,7 @@ const nav = [
 </script>
 
 <template>
-    <div class="min-h-screen bg-white font-sans text-ink">
+    <div class="min-h-screen bg-[#e8e3d8] font-sans text-ink">
       <!-- Single centered container ("sheet"); outside it stays white. -->
       <div class="mx-auto min-h-screen w-full max-w-6xl bg-paper-grain shadow-sm">
         <!-- Header -->
