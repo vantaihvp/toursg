@@ -44,3 +44,12 @@ html {
     background-size: 2px 12px;
     background-repeat: repeat-y;
 }
+
+/* Hide scrollbar (used by the horizontal Moments strip). */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}

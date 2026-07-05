@@ -26,6 +26,7 @@ onMounted(async () => {
 
 // Tạm thời dùng chung 1 ảnh cho tất cả moments.
 const moments = Array.from({ length: 6 }, () => '/storage/tours/9/gmpSXiOTeTR9U9Fhl37TJT4puhRIWoaTK9xKOIkJ.webp');
+const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
 </script>
 
 <template>
@@ -181,22 +182,27 @@ const moments = Array.from({ length: 6 }, () => '/storage/tours/9/gmpSXiOTeTR9U9
 
         <!-- ============ MOMENTS ============ -->
         <section id="moments" class="py-10">
-            <div class="mb-6">
-                <h2 class="font-script text-4xl text-rust">Moments</h2>
-                <p class="font-display text-xs font-bold uppercase tracking-[0.3em] text-ink/60">From our journeys</p>
-            </div>
+            <div class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-3 sm:gap-3">
+                <!-- Label -->
+                <div class="shrink-0 pr-1 sm:pr-3">
+                    <h2 class="font-script text-4xl leading-none text-rust sm:text-5xl">Moments</h2>
+                    <p class="mt-1 font-display text-[11px] font-bold uppercase leading-tight tracking-[0.25em] text-ink/60">
+                        From our<br />journeys
+                    </p>
+                </div>
 
-            <div class="grid grid-cols-6 gap-2 sm:gap-4">
+                <!-- Tilted, overlapping polaroids -->
                 <div
                     v-for="(src, i) in moments"
                     :key="i"
-                    class="group overflow-hidden rounded-xl bg-white p-1.5 shadow-md ring-1 ring-black/5"
+                    class="-ml-3 shrink-0 rounded-sm bg-white p-1.5 pb-4 shadow-lg ring-1 ring-black/5 transition duration-300 first:ml-0 hover:z-20 hover:scale-105 hover:rotate-0"
+                    :style="{ transform: `rotate(${rotations[i]}deg)`, zIndex: 10 - i }"
                 >
                     <img
                         :src="src"
                         alt="Moment from our journeys"
                         loading="lazy"
-                        class="aspect-square w-full rounded-lg object-cover transition duration-500 group-hover:scale-105"
+                        class="h-32 w-24 rounded-sm object-cover sm:h-40 sm:w-32"
                     />
                 </div>
             </div>
