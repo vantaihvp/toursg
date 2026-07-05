@@ -22,7 +22,8 @@ const slugEdited = ref(false);
 const editingSlug = ref(false);
 
 const form = reactive({
-    name: '', slug: '', description: '', price: 0, duration_days: 1,
+    name: '', slug: '', description: '', duration_days: 1,
+    price_adult_vnd: 0, price_child_vnd: 0, price_adult_usd: 0, price_child_usd: 0,
     meta_title: '', meta_description: '', focus_keyword: '', noindex: false,
 });
 const featuredUrl = ref(null);
@@ -44,7 +45,9 @@ onMounted(async () => {
         const t = await tourApi.get(props.id);
         Object.assign(form, {
             name: t.name, slug: t.slug, description: t.description ?? '',
-            price: t.price, duration_days: t.duration_days,
+            duration_days: t.duration_days,
+            price_adult_vnd: t.price_adult_vnd, price_child_vnd: t.price_child_vnd,
+            price_adult_usd: t.price_adult_usd, price_child_usd: t.price_child_usd,
             meta_title: t.meta_title ?? '', meta_description: t.meta_description ?? '',
             focus_keyword: t.focus_keyword ?? '', noindex: !!t.noindex,
         });
@@ -64,7 +67,9 @@ async function save() {
     saving.value = true;
     const payload = {
         name: form.name, slug: form.slug || null, description: form.description || null,
-        price: Number(form.price), duration_days: Number(form.duration_days),
+        duration_days: Number(form.duration_days),
+        price_adult_vnd: Number(form.price_adult_vnd), price_child_vnd: Number(form.price_child_vnd),
+        price_adult_usd: Number(form.price_adult_usd), price_child_usd: Number(form.price_child_usd),
         meta_title: form.meta_title || null, meta_description: form.meta_description || null,
         focus_keyword: form.focus_keyword || null, noindex: form.noindex,
     };
@@ -181,14 +186,37 @@ async function removeAlbum(img) {
                     </div>
                 </MetaBox>
 
-                <MetaBox title="Chi tiết tour">
+                <MetaBox title="Giá tour">
                     <div class="space-y-3">
-                        <div>
-                            <label class="mb-1 block text-xs font-medium text-slate-500">Giá (₫)</label>
-                            <input v-model.number="form.price" type="number" min="0" step="100000" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" :class="errors.price && 'border-rose-400'" />
-                            <p v-if="errors.price" class="mt-1 text-xs text-rose-600">{{ errors.price[0] }}</p>
+                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">VND (₫)</p>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="mb-1 block text-xs font-medium text-slate-500">Người lớn</label>
+                                <input v-model.number="form.price_adult_vnd" type="number" min="0" step="100000" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" :class="errors.price_adult_vnd && 'border-rose-400'" />
+                                <p v-if="errors.price_adult_vnd" class="mt-1 text-xs text-rose-600">{{ errors.price_adult_vnd[0] }}</p>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-medium text-slate-500">Trẻ em</label>
+                                <input v-model.number="form.price_child_vnd" type="number" min="0" step="100000" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" :class="errors.price_child_vnd && 'border-rose-400'" />
+                                <p v-if="errors.price_child_vnd" class="mt-1 text-xs text-rose-600">{{ errors.price_child_vnd[0] }}</p>
+                            </div>
                         </div>
-                        <div>
+
+                        <p class="pt-1 text-xs font-semibold uppercase tracking-wide text-slate-400">USD ($)</p>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="mb-1 block text-xs font-medium text-slate-500">Người lớn</label>
+                                <input v-model.number="form.price_adult_usd" type="number" min="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" :class="errors.price_adult_usd && 'border-rose-400'" />
+                                <p v-if="errors.price_adult_usd" class="mt-1 text-xs text-rose-600">{{ errors.price_adult_usd[0] }}</p>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-medium text-slate-500">Trẻ em</label>
+                                <input v-model.number="form.price_child_usd" type="number" min="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" :class="errors.price_child_usd && 'border-rose-400'" />
+                                <p v-if="errors.price_child_usd" class="mt-1 text-xs text-rose-600">{{ errors.price_child_usd[0] }}</p>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-slate-100 pt-3">
                             <label class="mb-1 block text-xs font-medium text-slate-500">Số ngày</label>
                             <input v-model.number="form.duration_days" type="number" min="1" max="365" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" :class="errors.duration_days && 'border-rose-400'" />
                             <p v-if="errors.duration_days" class="mt-1 text-xs text-rose-600">{{ errors.duration_days[0] }}</p>

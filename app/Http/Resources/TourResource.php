@@ -22,7 +22,20 @@ class TourResource extends JsonResource
             'slug' => $this->slug,
             'description' => $this->description,
             'price' => $this->price,
-            'price_formatted' => number_format($this->price, 0, ',', '.').' ₫',
+            'price_formatted' => number_format($this->price_adult_vnd, 0, ',', '.').' ₫',
+
+            // Multi-price (adult/child × VND/USD)
+            'price_adult_vnd' => $this->price_adult_vnd,
+            'price_child_vnd' => $this->price_child_vnd,
+            'price_adult_usd' => $this->price_adult_usd,
+            'price_child_usd' => $this->price_child_usd,
+            'prices_formatted' => [
+                'adult_vnd' => number_format($this->price_adult_vnd, 0, ',', '.').' ₫',
+                'child_vnd' => number_format($this->price_child_vnd, 0, ',', '.').' ₫',
+                'adult_usd' => '$'.number_format($this->price_adult_usd),
+                'child_usd' => '$'.number_format($this->price_child_usd),
+            ],
+
             'duration_days' => $this->duration_days,
 
             // Media

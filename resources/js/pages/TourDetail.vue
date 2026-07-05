@@ -84,8 +84,20 @@ onMounted(async () => {
                         <div class="flex justify-between"><dt class="text-ink/60">⏱ Thời lượng</dt><dd class="font-medium text-ink">{{ tour.duration_days }} ngày</dd></div>
                         <div class="flex justify-between"><dt class="text-ink/60">🕡 Giờ khởi hành</dt><dd class="font-medium text-ink">18:30</dd></div>
                         <div class="flex justify-between"><dt class="text-ink/60">📍 Điểm đón</dt><dd class="font-medium text-ink">Quận 1</dd></div>
-                        <div class="flex justify-between"><dt class="text-ink/60">💵 Giá</dt><dd class="font-medium text-rust">{{ tour.price_formatted }}</dd></div>
                     </dl>
+
+                    <div class="mt-4 border-t border-line pt-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-rust">Bảng giá</p>
+                        <table class="mt-2 w-full text-sm">
+                            <thead>
+                                <tr class="text-xs text-ink/50"><th class="text-left font-medium"></th><th class="text-right font-medium">VND</th><th class="text-right font-medium">USD</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="py-1 text-ink/60">Người lớn</td><td class="py-1 text-right font-semibold text-ink">{{ tour.prices_formatted.adult_vnd }}</td><td class="py-1 text-right font-semibold text-teal-ink">{{ tour.prices_formatted.adult_usd }}</td></tr>
+                                <tr><td class="py-1 text-ink/60">Trẻ em</td><td class="py-1 text-right font-medium text-ink">{{ tour.prices_formatted.child_vnd }}</td><td class="py-1 text-right font-medium text-teal-ink">{{ tour.prices_formatted.child_usd }}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </aside>
             </div>
 

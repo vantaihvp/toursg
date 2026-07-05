@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'name', 'slug', 'description', 'price', 'duration_days',
+    'price_adult_vnd', 'price_child_vnd', 'price_adult_usd', 'price_child_usd',
     'image', 'meta_title', 'meta_description', 'focus_keyword', 'noindex',
 ])]
 class Tour extends Model
@@ -21,6 +22,10 @@ class Tour extends Model
     {
         return [
             'price' => 'integer',
+            'price_adult_vnd' => 'integer',
+            'price_child_vnd' => 'integer',
+            'price_adult_usd' => 'integer',
+            'price_child_usd' => 'integer',
             'duration_days' => 'integer',
             'noindex' => 'boolean',
         ];
