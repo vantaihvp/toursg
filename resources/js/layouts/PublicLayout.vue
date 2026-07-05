@@ -13,7 +13,7 @@ const mobileOpen = ref(false);
 const nav = [
     { label: 'HOME', to: { name: 'home' } },
     { label: 'TOURS', to: { name: 'tours' } },
-    { label: 'GALLERY', to: { path: '/', hash: '#moments' } },
+    { label: 'GALLERY', to: { name: 'gallery' } },
     { label: 'ABOUT US', to: { name: 'about' } },
     { label: 'BLOG', to: { path: '/', hash: '#popular' } },
     { label: 'CONTACT', to: { path: '/', hash: '#site-footer' } },

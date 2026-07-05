@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Relative URL so uploaded media resolves against the current
+            // origin (works on any host the first-party SPA is served from).
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

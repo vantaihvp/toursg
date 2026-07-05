@@ -1,7 +1,7 @@
 import http, { ensureCsrfCookie } from './http';
 
 /**
- * Tour API gateway. Mirrors the backend TourController resource routes.
+ * Tour API gateway. Mirrors the backend TourController + TourImageController.
  */
 export default {
     async list(params = {}) {
@@ -11,6 +11,11 @@ export default {
 
     async get(id) {
         const { data } = await http.get(`/api/tours/${id}`);
+        return data.data;
+    },
+
+    async getBySlug(slug) {
+        const { data } = await http.get(`/api/tours/slug/${slug}`);
         return data.data;
     },
 
@@ -29,5 +34,27 @@ export default {
     async remove(id) {
         await ensureCsrfCookie();
         await http.delete(`/api/tours/${id}`);
+    },
+
+    // ---- Media ----
+    async uploadImage(tourId, file, { featured = false, caption = '', alt = '' } = {}) {
+        await ensureCsrfCookie();
+        const form = new FormData();
+        form.append('file', file);
+        if (featured) form.append('featured', '1');
+        if (caption) form.append('caption', caption);
+        if (alt) form.append('alt', alt);
+        const { data } = await http.post(`/api/tours/${tourId}/images`, form);
+        return data.data; // tour (featured) or image (album)
+    },
+
+    async deleteImage(tourId, imageId) {
+        await ensureCsrfCookie();
+        await http.delete(`/api/tours/${tourId}/images/${imageId}`);
+    },
+
+    async deleteFeatured(tourId) {
+        await ensureCsrfCookie();
+        await http.delete(`/api/tours/${tourId}/featured-image`);
     },
 };

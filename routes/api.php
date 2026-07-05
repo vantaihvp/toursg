@@ -2,14 +2,13 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\TourController;
+use App\Http\Controllers\Api\TourImageController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
 | Authentication (Sanctum cookie/session based, first-party SPA)
 |--------------------------------------------------------------------------
-| The SPA first calls GET /sanctum/csrf-cookie (provided by Sanctum), then
-| these endpoints. Protected routes use the `auth:sanctum` guard.
 */
 Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
@@ -25,14 +24,20 @@ Route::prefix('auth')->group(function () {
 |--------------------------------------------------------------------------
 | Tours
 |--------------------------------------------------------------------------
-| Reads are public; writes require an authenticated CMS user. Fine-grained
-| rules are enforced by TourPolicy inside the controller.
+| Reads are public; writes and media uploads require an authenticated CMS
+| user (rules enforced by TourPolicy).
 */
 Route::get('tours', [TourController::class, 'index']);
+Route::get('tours/slug/{slug}', [TourController::class, 'showBySlug']);
 Route::get('tours/{tour}', [TourController::class, 'show']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('tours', [TourController::class, 'store']);
     Route::match(['put', 'patch'], 'tours/{tour}', [TourController::class, 'update']);
     Route::delete('tours/{tour}', [TourController::class, 'destroy']);
+
+    // Media: featured image + album.
+    Route::post('tours/{tour}/images', [TourImageController::class, 'store']);
+    Route::delete('tours/{tour}/featured-image', [TourImageController::class, 'destroyFeatured']);
+    Route::delete('tours/{tour}/images/{image}', [TourImageController::class, 'destroy']);
 });

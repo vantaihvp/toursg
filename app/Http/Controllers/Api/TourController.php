@@ -44,7 +44,15 @@ class TourController extends Controller
 
     public function show(Tour $tour): TourResource
     {
-        return new TourResource($tour);
+        return new TourResource($tour->load('images'));
+    }
+
+    /**
+     * Public lookup by SEO slug (used by the public tour detail page).
+     */
+    public function showBySlug(string $slug): TourResource
+    {
+        return new TourResource($this->tours->findBySlug($slug));
     }
 
     public function update(UpdateTourRequest $request, Tour $tour): TourResource

@@ -12,6 +12,8 @@ const routes = [
         children: [
             { path: '', name: 'home', component: () => import('../pages/Home.vue') },
             { path: 'tours', name: 'tours', component: () => import('../pages/Tours.vue') },
+            { path: 'tours/:slug', name: 'tour.detail', component: () => import('../pages/TourDetail.vue'), props: true },
+            { path: 'gallery', name: 'gallery', component: () => import('../pages/Gallery.vue') },
             { path: 'booking', name: 'booking', component: () => import('../pages/Booking.vue') },
             { path: 'about', name: 'about', component: () => import('../pages/About.vue') },
             { path: ':pathMatch(.*)*', name: 'not-found', component: () => import('../pages/NotFound.vue') },

@@ -30,14 +30,25 @@ class TourService
         return $this->tours->findOrFail($id);
     }
 
+    public function findBySlug(string $slug): Tour
+    {
+        return $this->tours->findBySlugOrFail($slug);
+    }
+
     public function create(TourData $data): Tour
     {
-        return $this->tours->create($data->toAttributes());
+        $attributes = $data->toAttributes();
+        $attributes['slug'] = $this->tours->uniqueSlug($data->slug ?: $data->name);
+
+        return $this->tours->create($attributes);
     }
 
     public function update(Tour $tour, TourData $data): Tour
     {
-        return $this->tours->update($tour, $data->toAttributes());
+        $attributes = $data->toAttributes();
+        $attributes['slug'] = $this->tours->uniqueSlug($data->slug ?: $data->name, $tour->id);
+
+        return $this->tours->update($tour, $attributes);
     }
 
     public function delete(Tour $tour): void

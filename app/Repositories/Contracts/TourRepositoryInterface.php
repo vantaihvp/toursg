@@ -19,6 +19,8 @@ interface TourRepositoryInterface
 
     public function findOrFail(int $id): Tour;
 
+    public function findBySlugOrFail(string $slug): Tour;
+
     /**
      * @param  array<string, mixed>  $attributes
      */
@@ -30,4 +32,9 @@ interface TourRepositoryInterface
     public function update(Tour $tour, array $attributes): Tour;
 
     public function delete(Tour $tour): void;
+
+    /**
+     * Build a URL-safe slug that is unique across tours.
+     */
+    public function uniqueSlug(string $base, ?int $ignoreId = null): string;
 }
