@@ -1,58 +1,77 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Tour SG — Laravel 13 API + Vue 3 SPA + CMS
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Single-page application (Vue 3) trên nền REST API (Laravel 13), kèm CMS quản trị
+có phân quyền. Toàn bộ trong một repo, cùng origin.
 
-## About Laravel
+## Ngăn xếp
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Backend**: Laravel 13, Sanctum (cookie/session auth), SQLite (mặc định).
+- **Frontend**: Vue 3, Vue Router, Pinia, axios, Tailwind CSS 4, Vite.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Kiến trúc & Design Patterns (backend)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Luồng request: `Route → Controller (thin) → Service → Repository → Model`, dữ liệu
+ra qua `API Resource`.
 
-## Learning Laravel
+| Lớp | Vị trí | Pattern |
+|-----|--------|---------|
+| Form Request | `app/Http/Requests/**` | Validation tách khỏi controller |
+| Controller | `app/Http/Controllers/Api/**` | Thin controller, chỉ điều phối |
+| Service | `app/Services/**` | Service Layer — nghiệp vụ |
+| Repository | `app/Repositories/{Contracts,Eloquent}/**` | Repository + Dependency Inversion |
+| DTO | `app/DataTransferObjects/**` | Data Transfer Object (immutable) |
+| API Resource | `app/Http/Resources/**` | Presenter/Transformer |
+| Policy | `app/Policies/**` | Authorization |
+| Enum | `app/Enums/UserRole.php` | Backed enum cho vai trò |
+| Middleware | `app/Http/Middleware/EnsureUserHasRole.php` | RBAC theo route (`role:admin`) |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Ràng buộc interface → implementation trong
+`app/Providers/RepositoryServiceProvider.php` (đổi tầng lưu trữ ở một nơi).
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Frontend cũng có tầng gateway riêng: `resources/js/services/**` (axios) →
+`resources/js/stores/**` (Pinia) → components.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Xác thực & phân quyền
 
-## Agentic Development
+- SPA gọi `GET /sanctum/csrf-cookie` rồi `POST /api/auth/login` (cookie httpOnly).
+- Vai trò: `admin`, `editor`, `user`.
+  - `editor`+ tạo/sửa tour; chỉ `admin` được xoá; đọc là public.
+- Router guard phía Vue phản chiếu đúng quyền của API (`meta.requiresCms`).
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Tài khoản seed
+
+| Email | Mật khẩu | Vai trò |
+|-------|----------|---------|
+| admin@tour.test | password | admin |
+| editor@tour.test | password | editor |
+| test@example.com | password | user |
+
+## Chạy dự án
 
 ```bash
-composer require laravel/boost --dev
+composer install
+npm install
+cp .env.example .env && php artisan key:generate   # nếu chưa có .env
+touch database/database.sqlite
+php artisan migrate:fresh --seed
 
-php artisan boost:install
+# Dev (chạy song song PHP + queue + Vite):
+composer run dev
+# hoặc riêng: php artisan serve  &&  npm run dev
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Truy cập `http://127.0.0.1:8000`, CMS tại `/login` → `/admin`.
 
-## Contributing
+## API
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Method | Endpoint | Quyền |
+|--------|----------|-------|
+| POST | `/api/auth/register` | public |
+| POST | `/api/auth/login` | public |
+| POST | `/api/auth/logout` | auth |
+| GET | `/api/auth/me` | auth |
+| GET | `/api/tours` `?search=&min_days=&per_page=` | public |
+| GET | `/api/tours/{tour}` | public |
+| POST | `/api/tours` | editor/admin |
+| PUT/PATCH | `/api/tours/{tour}` | editor/admin |
+| DELETE | `/api/tours/{tour}` | admin |

@@ -2,70 +2,66 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\DataTransferObjects\TourData;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Tour\StoreTourRequest;
+use App\Http\Requests\Tour\UpdateTourRequest;
+use App\Http\Resources\TourResource;
 use App\Models\Tour;
+use App\Services\TourService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
+/**
+ * Thin RESTful controller for tours. Authorisation is enforced by TourPolicy
+ * (auto-mapped via authorizeResource); orchestration lives in TourService.
+ */
 class TourController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function __construct(
+        private readonly TourService $tours,
+    ) {}
+
+    public function index(Request $request): AnonymousResourceCollection
     {
-        return Tour::latest()->paginate(12);
+        $tours = $this->tours->list(
+            filters: $request->only('search', 'min_days'),
+            perPage: (int) $request->integer('per_page', 12),
+        );
+
+        return TourResource::collection($tours);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreTourRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'price' => ['required', 'integer', 'min:0'],
-            'duration_days' => ['required', 'integer', 'min:1'],
-        ]);
+        $tour = $this->tours->create(TourData::fromArray($request->validated()));
 
-        $data['slug'] = Str::slug($data['name']).'-'.Str::lower(Str::random(6));
-
-        return response()->json(Tour::create($data), 201);
+        return (new TourResource($tour))
+            ->response()
+            ->setStatusCode(201);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Tour $tour)
+    public function show(Tour $tour): TourResource
     {
-        return $tour;
+        return new TourResource($tour);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Tour $tour)
+    public function update(UpdateTourRequest $request, Tour $tour): TourResource
     {
-        $data = $request->validate([
-            'name' => ['sometimes', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'price' => ['sometimes', 'integer', 'min:0'],
-            'duration_days' => ['sometimes', 'integer', 'min:1'],
-        ]);
+        $this->authorize('update', $tour);
 
-        $tour->update($data);
+        $tour = $this->tours->update($tour, TourData::fromArray($request->validated()));
 
-        return $tour;
+        return new TourResource($tour);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Tour $tour)
+    public function destroy(Tour $tour): JsonResponse
     {
-        $tour->delete();
+        $this->authorize('delete', $tour);
 
-        return response()->noContent();
+        $this->tours->delete($tour);
+
+        return response()->json(status: 204);
     }
 }

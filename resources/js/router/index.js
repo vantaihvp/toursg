@@ -1,34 +1,78 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { useAuthStore } from '../stores/auth';
+
+import PublicLayout from '../layouts/PublicLayout.vue';
+import AuthLayout from '../layouts/AuthLayout.vue';
+import AdminLayout from '../layouts/AdminLayout.vue';
 
 const routes = [
     {
         path: '/',
-        name: 'home',
-        component: () => import('../pages/Home.vue'),
+        component: PublicLayout,
+        children: [
+            { path: '', name: 'home', component: () => import('../pages/Home.vue') },
+            { path: 'tours', name: 'tours', component: () => import('../pages/Tours.vue') },
+            { path: 'about', name: 'about', component: () => import('../pages/About.vue') },
+            { path: ':pathMatch(.*)*', name: 'not-found', component: () => import('../pages/NotFound.vue') },
+        ],
     },
     {
-        path: '/tours',
-        name: 'tours',
-        component: () => import('../pages/Tours.vue'),
+        path: '/login',
+        component: AuthLayout,
+        meta: { guestOnly: true },
+        children: [
+            { path: '', name: 'login', component: () => import('../pages/auth/Login.vue') },
+        ],
     },
     {
-        path: '/about',
-        name: 'about',
-        component: () => import('../pages/About.vue'),
-    },
-    {
-        path: '/:pathMatch(.*)*',
-        name: 'not-found',
-        component: () => import('../pages/NotFound.vue'),
+        path: '/admin',
+        component: AdminLayout,
+        meta: { requiresCms: true },
+        children: [
+            { path: '', name: 'admin.dashboard', component: () => import('../pages/admin/Dashboard.vue') },
+            { path: 'tours', name: 'admin.tours', component: () => import('../pages/admin/TourList.vue') },
+            {
+                path: 'tours/create',
+                name: 'admin.tours.create',
+                component: () => import('../pages/admin/TourForm.vue'),
+            },
+            {
+                path: 'tours/:id/edit',
+                name: 'admin.tours.edit',
+                component: () => import('../pages/admin/TourForm.vue'),
+                props: true,
+            },
+        ],
     },
 ];
 
 const router = createRouter({
     history: createWebHistory(),
     routes,
-    scrollBehavior() {
-        return { top: 0 };
-    },
+    scrollBehavior: () => ({ top: 0 }),
+});
+
+/**
+ * Global navigation guard — enforces the same rules the API does, so the UI
+ * never shows a screen the user can't actually use.
+ */
+router.beforeEach(async (to) => {
+    const auth = useAuthStore();
+    await auth.init(); // hydrate session once
+
+    if (to.meta.requiresCms && !auth.canManageContent) {
+        return { name: 'login', query: { redirect: to.fullPath } };
+    }
+
+    if (to.meta.requiresAdmin && !auth.isAdmin) {
+        return { name: 'admin.dashboard' };
+    }
+
+    if (to.meta.guestOnly && auth.isAuthenticated) {
+        return { name: 'admin.dashboard' };
+    }
+
+    return true;
 });
 
 export default router;

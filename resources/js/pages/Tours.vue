@@ -6,7 +6,7 @@ import { useToursStore } from '../stores/tours';
 const store = useToursStore();
 const { items, loading, error } = storeToRefs(store);
 
-onMounted(() => store.fetchTours());
+onMounted(() => store.fetch());
 </script>
 
 <template>
@@ -23,10 +23,11 @@ onMounted(() => store.fetchTours());
                 class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
             >
                 <h2 class="text-lg font-semibold">{{ tour.name }}</h2>
-                <p class="mt-1 text-sm text-gray-600">{{ tour.description }}</p>
-                <p class="mt-3 font-semibold text-indigo-600">
-                    {{ new Intl.NumberFormat('vi-VN').format(tour.price) }} ₫
-                </p>
+                <p class="mt-1 line-clamp-2 text-sm text-gray-600">{{ tour.description }}</p>
+                <div class="mt-3 flex items-center justify-between">
+                    <span class="font-semibold text-indigo-600">{{ tour.price_formatted }}</span>
+                    <span class="text-xs text-gray-500">{{ tour.duration_days }} ngày</span>
+                </div>
             </article>
         </div>
     </section>
