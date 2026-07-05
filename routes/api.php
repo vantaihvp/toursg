@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\PostController;
 use App\Http\Controllers\Api\TourController;
 use App\Http\Controllers\Api\TourImageController;
 use Illuminate\Support\Facades\Route;
@@ -40,4 +41,22 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('tours/{tour}/images', [TourImageController::class, 'store']);
     Route::delete('tours/{tour}/featured-image', [TourImageController::class, 'destroyFeatured']);
     Route::delete('tours/{tour}/images/{image}', [TourImageController::class, 'destroy']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Blog posts
+|--------------------------------------------------------------------------
+| Public reads show published posts; ?all=1 (authenticated) includes drafts.
+*/
+Route::get('posts', [PostController::class, 'index']);
+Route::get('posts/slug/{slug}', [PostController::class, 'showBySlug']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('posts/{post}', [PostController::class, 'show']);
+    Route::post('posts', [PostController::class, 'store']);
+    Route::match(['put', 'patch'], 'posts/{post}', [PostController::class, 'update']);
+    Route::delete('posts/{post}', [PostController::class, 'destroy']);
+    Route::post('posts/{post}/image', [PostController::class, 'uploadImage']);
+    Route::delete('posts/{post}/image', [PostController::class, 'destroyImage']);
 });

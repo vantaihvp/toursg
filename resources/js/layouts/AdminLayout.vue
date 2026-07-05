@@ -16,6 +16,7 @@ const sidebarOpen = ref(false);
 const nav = [
     { to: '/admin', label: 'Tổng quan', icon: 'dashboard', exact: true },
     { to: '/admin/tours', label: 'Quản lý tour', icon: 'map', exact: false },
+    { to: '/admin/posts', label: 'Bài viết', icon: 'info', exact: false },
 ];
 
 function isActive(item) {
@@ -29,6 +30,9 @@ const crumbs = computed(() => {
         'admin.tours': ['Quản lý tour'],
         'admin.tours.create': ['Quản lý tour', 'Thêm tour'],
         'admin.tours.edit': ['Quản lý tour', 'Chỉnh sửa'],
+        'admin.posts': ['Bài viết'],
+        'admin.posts.create': ['Bài viết', 'Viết bài mới'],
+        'admin.posts.edit': ['Bài viết', 'Chỉnh sửa'],
     };
     return map[route.name] ?? [];
 });

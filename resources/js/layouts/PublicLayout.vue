@@ -15,7 +15,7 @@ const nav = [
     { label: 'TOURS', to: { name: 'tours' } },
     { label: 'GALLERY', to: { name: 'gallery' } },
     { label: 'ABOUT US', to: { name: 'about' } },
-    { label: 'BLOG', to: { path: '/', hash: '#popular' } },
+    { label: 'BLOG', to: { name: 'blog' } },
     { label: 'CONTACT', to: { path: '/', hash: '#site-footer' } },
 ];
 </script>

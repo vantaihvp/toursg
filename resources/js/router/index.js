@@ -14,6 +14,8 @@ const routes = [
             { path: 'tours', name: 'tours', component: () => import('../pages/Tours.vue') },
             { path: 'tours/:slug', name: 'tour.detail', component: () => import('../pages/TourDetail.vue'), props: true },
             { path: 'gallery', name: 'gallery', component: () => import('../pages/Gallery.vue') },
+            { path: 'blog', name: 'blog', component: () => import('../pages/Blog.vue') },
+            { path: 'blog/:slug', name: 'blog.post', component: () => import('../pages/BlogPost.vue'), props: true },
             { path: 'booking', name: 'booking', component: () => import('../pages/Booking.vue') },
             { path: 'about', name: 'about', component: () => import('../pages/About.vue') },
             { path: ':pathMatch(.*)*', name: 'not-found', component: () => import('../pages/NotFound.vue') },
@@ -45,6 +47,9 @@ const routes = [
                 component: () => import('../pages/admin/TourForm.vue'),
                 props: true,
             },
+            { path: 'posts', name: 'admin.posts', component: () => import('../pages/admin/PostList.vue') },
+            { path: 'posts/create', name: 'admin.posts.create', component: () => import('../pages/admin/PostEditor.vue') },
+            { path: 'posts/:id/edit', name: 'admin.posts.edit', component: () => import('../pages/admin/PostEditor.vue'), props: true },
         ],
     },
 ];

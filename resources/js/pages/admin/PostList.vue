@@ -1,0 +1,156 @@
+<script setup>
+import { computed, onMounted, ref } from 'vue';
+import { RouterLink } from 'vue-router';
+import { storeToRefs } from 'pinia';
+import { useAuthStore } from '../../stores/auth';
+import { useToast } from '../../composables/useToast';
+import postApi from '../../services/postApi';
+import AppIcon from '../../components/AppIcon.vue';
+import Badge from '../../components/ui/Badge.vue';
+
+const auth = useAuthStore();
+const { isAdmin } = storeToRefs(auth);
+const toast = useToast();
+
+const posts = ref([]);
+const loading = ref(true);
+const search = ref('');
+const tab = ref('all');
+const confirm = ref(null);
+const deleting = ref(null);
+
+async function load() {
+    loading.value = true;
+    try {
+        const res = await postApi.list({ all: 1, per_page: 100 });
+        posts.value = res.data ?? [];
+    } finally {
+        loading.value = false;
+    }
+}
+onMounted(load);
+
+const counts = computed(() => ({
+    all: posts.value.length,
+    published: posts.value.filter((p) => p.status === 'published').length,
+    draft: posts.value.filter((p) => p.status === 'draft').length,
+}));
+
+const filtered = computed(() => {
+    let list = posts.value;
+    if (tab.value !== 'all') list = list.filter((p) => p.status === tab.value);
+    const q = search.value.trim().toLowerCase();
+    if (q) list = list.filter((p) => p.title.toLowerCase().includes(q));
+    return list;
+});
+
+async function doDelete() {
+    const p = confirm.value;
+    deleting.value = p.id;
+    try {
+        await postApi.remove(p.id);
+        posts.value = posts.value.filter((x) => x.id !== p.id);
+        toast.success('Đã xoá bài viết.');
+    } catch (e) {
+        toast.error(e.response?.data?.message ?? 'Không xoá được.');
+    } finally {
+        deleting.value = null;
+        confirm.value = null;
+    }
+}
+
+const tabs = [
+    { id: 'all', label: 'Tất cả' },
+    { id: 'published', label: 'Đã đăng' },
+    { id: 'draft', label: 'Bản nháp' },
+];
+</script>
+
+<template>
+    <div class="space-y-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Bài viết</h1>
+                <p class="mt-1 text-sm text-slate-500">{{ filtered.length }} bài viết</p>
+            </div>
+            <RouterLink to="/admin/posts/create" class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500">
+                <AppIcon name="plus" class="h-4 w-4" /> Viết bài mới
+            </RouterLink>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <!-- Toolbar: status tabs + search -->
+            <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex gap-4 text-sm">
+                    <button v-for="t in tabs" :key="t.id" class="font-medium transition" :class="tab === t.id ? 'text-indigo-600' : 'text-slate-400 hover:text-slate-600'" @click="tab = t.id">
+                        {{ t.label }} <span class="text-slate-400">({{ counts[t.id] }})</span>
+                    </button>
+                </div>
+                <div class="relative max-w-xs">
+                    <AppIcon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input v-model="search" type="text" placeholder="Tìm bài viết…" class="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            <th class="px-6 py-3">Tiêu đề</th>
+                            <th class="px-6 py-3">Danh mục</th>
+                            <th class="px-6 py-3">Trạng thái</th>
+                            <th class="px-6 py-3">Ngày</th>
+                            <th class="px-6 py-3 text-right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <template v-if="loading">
+                            <tr v-for="i in 4" :key="i"><td colspan="5" class="px-6 py-4"><div class="h-4 w-full animate-pulse rounded bg-slate-100"></div></td></tr>
+                        </template>
+                        <template v-else-if="filtered.length">
+                            <tr v-for="p in filtered" :key="p.id" class="group hover:bg-slate-50">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="h-10 w-14 shrink-0 overflow-hidden rounded-md bg-slate-100">
+                                            <img v-if="p.image_url" :src="p.image_url" class="h-full w-full object-cover" alt="" />
+                                            <div v-else class="flex h-full items-center justify-center text-slate-300"><AppIcon name="info" class="h-4 w-4" /></div>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <RouterLink :to="`/admin/posts/${p.id}/edit`" class="font-semibold text-slate-900 hover:text-indigo-600">{{ p.title }}</RouterLink>
+                                            <p class="text-xs text-slate-400">bởi {{ p.author?.name ?? '—' }} · /{{ p.slug }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-slate-600">{{ p.category || '—' }}</td>
+                                <td class="px-6 py-4">
+                                    <Badge :color="p.status === 'published' ? 'emerald' : 'amber'">{{ p.status === 'published' ? 'Đã đăng' : 'Nháp' }}</Badge>
+                                </td>
+                                <td class="px-6 py-4 text-slate-500">{{ p.published_label || '—' }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center justify-end gap-1">
+                                        <a v-if="p.status === 'published'" :href="`/blog/${p.slug}`" target="_blank" class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100">Xem</a>
+                                        <RouterLink :to="`/admin/posts/${p.id}/edit`" class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600"><AppIcon name="pencil" class="h-4 w-4" /> Sửa</RouterLink>
+                                        <button v-if="isAdmin" class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-rose-50 hover:text-rose-600" @click="confirm = p"><AppIcon name="trash" class="h-4 w-4" /> Xoá</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </template>
+                        <tr v-else><td colspan="5" class="px-6 py-16 text-center text-sm text-slate-400">Chưa có bài viết nào.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- delete confirm -->
+        <div v-if="confirm" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" @click.self="confirm = null">
+            <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+                <h3 class="text-lg font-bold text-slate-900">Xoá bài viết?</h3>
+                <p class="mt-1 text-sm text-slate-500">Bạn sắp xoá “{{ confirm.title }}”. Hành động này không thể hoàn tác.</p>
+                <div class="mt-6 flex justify-end gap-3">
+                    <button class="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100" @click="confirm = null">Huỷ</button>
+                    <button class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-60" :disabled="deleting" @click="doDelete">Xoá</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
