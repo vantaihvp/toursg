@@ -93,31 +93,31 @@ const moments = [
                 <div class="grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
                     <!-- Vintage rides -->
                     <div class="flex flex-col items-center px-3 text-center lg:border-r lg:border-dashed lg:border-line">
-                        <img src="/images/home/icon1.webp" alt="Vintage Rides" class="h-12 w-12 object-contain" />
+                        <img src="/images/home/icon1.webp" alt="Vintage Rides" class=" w-30 object-contain" />
                         <h3 class="mt-3 font-display text-sm font-bold uppercase tracking-wide text-ink">Vintage Rides</h3>
                         <p class="mt-1 text-xs text-ink/60">Classic cars, timeless vibes</p>
                     </div>
                     <!-- Local flavors -->
                     <div class="flex flex-col items-center px-3 text-center lg:border-r lg:border-dashed lg:border-line">
-                        <img src="/images/home/icon2.webp" alt="Local Flavors" class="h-12 w-12 object-contain" />
+                        <img src="/images/home/icon2.webp" alt="Local Flavors" class=" w-30 object-contain" />
                         <h3 class="mt-3 font-display text-sm font-bold uppercase tracking-wide text-ink">Local Flavors</h3>
                         <p class="mt-1 text-xs text-ink/60">Authentic tastes, local favorites</p>
                     </div>
                     <!-- Hidden gems -->
                     <div class="flex flex-col items-center px-3 text-center lg:border-r lg:border-dashed lg:border-line">
-                        <img src="/images/home/icon3.webp" alt="Hidden Gems" class="h-12 w-12 object-contain" />
+                        <img src="/images/home/icon3.webp" alt="Hidden Gems" class=" w-30 object-contain" />
                         <h3 class="mt-3 font-display text-sm font-bold uppercase tracking-wide text-ink">Hidden Gems</h3>
                         <p class="mt-1 text-xs text-ink/60">Explore offbeat and unique spots</p>
                     </div>
                     <!-- Local stories -->
                     <div class="flex flex-col items-center px-3 text-center lg:border-r lg:border-dashed lg:border-line">
-                        <img src="/images/home/icon4.webp" alt="Local Stories" class="h-12 w-12 object-contain" />
+                        <img src="/images/home/icon4.webp" alt="Local Stories" class=" w-30 object-contain" />
                         <h3 class="mt-3 font-display text-sm font-bold uppercase tracking-wide text-ink">Local Stories</h3>
                         <p class="mt-1 text-xs text-ink/60">Fun, friendly &amp; knowledgeable guides</p>
                     </div>
                     <!-- Made with love -->
                     <div class="flex flex-col items-center px-3 text-center">
-                        <img src="/images/home/icon5.webp" alt="Made with Love" class="h-12 w-12 object-contain" />
+                        <img src="/images/home/icon5.webp" alt="Made with Love" class=" w-30 object-contain" />
                         <h3 class="mt-3 font-display text-sm font-bold uppercase tracking-wide text-ink">Made with Love</h3>
                         <p class="mt-1 text-xs text-ink/60">Proudly LGBTQ+ owned &amp; operated</p>
                     </div>
@@ -173,38 +173,16 @@ const moments = [
 
         <!-- ============ CTA BANNER ============ -->
         <section class="py-8">
-            <div class="relative overflow-hidden rounded-3xl bg-teal shadow-lg">
-                <div class="grid items-center gap-4 md:grid-cols-2">
-                    <div class="relative z-10 p-8 sm:p-10">
-                        <h2 class="font-script text-4xl text-cream-soft sm:text-5xl">Hop in. Let's go!</h2>
-                        <p class="mt-4 max-w-sm text-sm leading-relaxed text-cream-soft/85">
-                            Cruise through Saigon in beautifully restored vintage rides and feel the
-                            soul of the city in every turn.
-                        </p>
-                        <a
-                            href="#popular"
-                            class="mt-6 inline-flex items-center gap-2 rounded-md bg-mustard px-6 py-3 text-sm font-bold tracking-wide text-ink shadow transition hover:brightness-105"
-                        >
-                            EXPLORE TOURS <span>→</span>
-                        </a>
-                    </div>
-
-                    <div class="relative flex h-48 items-end justify-center md:h-full" style="background: linear-gradient(180deg,#e9a05a 0%,#e7c07b 60%,#3a8b81 100%)">
-                        <span class="absolute left-4 top-4 text-3xl">🌴</span>
-                        <span class="absolute right-8 top-6 text-3xl opacity-90">🌅</span>
-                        <div class="flex items-end gap-1 pb-6 text-6xl sm:text-7xl">
-                            <span>🚌</span><span>🚙</span><span>🚗</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- rainbow heart stamp -->
-                <div class="absolute right-5 top-5 z-20 flex h-20 w-20 rotate-6 flex-col items-center justify-center rounded-full border-2 border-dashed border-cream-soft/70 bg-teal-ink/30 text-center">
-                    <span class="text-2xl">🏳️‍🌈</span>
-                    <span class="text-[7px] font-bold tracking-wider text-cream-soft">SAFE TRAVEL</span>
-                    <span class="text-[7px] tracking-wider text-cream-soft/80">HAPPY JOURNEY</span>
-                </div>
-            </div>
+            <RouterLink to="/tours" class="block overflow-hidden rounded-3xl shadow-lg transition hover:shadow-xl">
+                <picture>
+                    <source media="(max-width: 767px)" srcset="/images/home/letgo-mobile.webp" />
+                    <img
+                        src="/images/home/letgo-desktop.webp"
+                        alt="Hop in, let's go — khám phá Saigon"
+                        class="h-auto w-full"
+                    />
+                </picture>
+            </RouterLink>
         </section>
 
         <!-- ============ MOMENTS ============ -->
