@@ -47,6 +47,7 @@ const routes = [
                 component: () => import('../pages/admin/TourForm.vue'),
                 props: true,
             },
+            { path: 'bookings', name: 'admin.bookings', component: () => import('../pages/admin/BookingList.vue') },
             { path: 'posts', name: 'admin.posts', component: () => import('../pages/admin/PostList.vue') },
             { path: 'posts/create', name: 'admin.posts.create', component: () => import('../pages/admin/PostEditor.vue') },
             { path: 'posts/:id/edit', name: 'admin.posts.edit', component: () => import('../pages/admin/PostEditor.vue'), props: true },

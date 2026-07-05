@@ -2,8 +2,11 @@
 import { computed, reactive, ref } from 'vue';
 import MiniCalendar from '../components/MiniCalendar.vue';
 import { useToast } from '../composables/useToast';
+import bookingApi from '../services/bookingApi';
 
 const toast = useToast();
+const submitting = ref(false);
+const confirmation = ref(null);
 const PRICE = 185; // USD per person, per tour
 
 const TOURS = [
@@ -73,12 +76,46 @@ function stepChildren(d) { children.value = Math.max(0, children.value + d); }
 const nationalities = ['Vietnam', 'United States', 'United Kingdom', 'Australia', 'Canada', 'France', 'Germany', 'Japan', 'South Korea', 'Singapore', 'Other'];
 const phoneCodes = ['+84', '+1', '+44', '+61', '+65', '+81', '+82', '+33', '+49'];
 
-function confirm() {
+function isoDate(d) {
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+async function confirm() {
     if (!selectedTours.value.length) return toast.error('Vui lòng chọn ít nhất một tour.');
     if (!form.name.trim()) return toast.error('Vui lòng nhập họ tên.');
     if (!form.email.trim()) return toast.error('Vui lòng nhập email.');
     if (!form.phone.trim()) return toast.error('Vui lòng nhập số điện thoại.');
-    toast.success(`Đã gửi yêu cầu đặt tour! Tổng: ${usd(total.value)}. Chúng tôi sẽ liên hệ sớm.`);
+
+    submitting.value = true;
+    try {
+        const booking = await bookingApi.create({
+            customer_name: form.name,
+            customer_email: form.email,
+            phone_code: form.phoneCode,
+            customer_phone: form.phone,
+            nationality: form.nationality || null,
+            tour_date: isoDate(date.value),
+            tour_time: '6:30 PM – 10:00 PM',
+            adults: adults.value,
+            children: children.value,
+            tours: selectedTours.value.map((t) => ({ key: t.id, name: t.name })),
+            payment_method: payment.value,
+            notes: form.notes || null,
+        });
+        confirmation.value = booking;
+        toast.success('Đặt tour thành công! Kiểm tra email xác nhận của bạn.');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+        if (e.response?.status === 422) {
+            const first = Object.values(e.response.data.errors ?? {})[0]?.[0];
+            toast.error(first ?? 'Vui lòng kiểm tra lại thông tin.');
+        } else {
+            toast.error(e.response?.data?.message ?? 'Đặt tour thất bại. Vui lòng thử lại.');
+        }
+    } finally {
+        submitting.value = false;
+    }
 }
 </script>
 
@@ -118,8 +155,36 @@ function confirm() {
             </div>
         </section>
 
+        <!-- ============ SUCCESS ============ -->
+        <section v-if="confirmation" class="mx-auto max-w-2xl px-4 pb-16 sm:px-6">
+            <div class="overflow-hidden rounded-3xl border border-line bg-cream-soft text-center shadow-lg">
+                <div class="bg-teal px-6 py-8">
+                    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-cream-soft text-3xl">✓</div>
+                    <h2 class="mt-4 font-script text-4xl text-cream-soft">Cảm ơn bạn!</h2>
+                    <p class="mt-1 text-sm text-cream-soft/85">Yêu cầu đặt tour đã được gửi thành công.</p>
+                </div>
+                <div class="p-6 sm:p-8">
+                    <p class="text-sm text-ink/60">Mã đặt chỗ của bạn</p>
+                    <p class="font-display text-3xl font-black tracking-wide text-rust">{{ confirmation.reference }}</p>
+                    <div class="mx-auto mt-5 max-w-sm space-y-2 rounded-xl border border-line bg-white p-5 text-left text-sm">
+                        <div class="flex justify-between"><span class="text-ink/60">Ngày tour</span><span class="font-medium text-ink">{{ confirmation.tour_date_label }}</span></div>
+                        <div class="flex justify-between"><span class="text-ink/60">Số khách</span><span class="font-medium text-ink">{{ confirmation.guests }} khách</span></div>
+                        <div class="flex justify-between border-t border-line pt-2"><span class="text-ink/60">Tổng thanh toán</span><span class="font-display text-lg font-black text-rust">{{ confirmation.total_formatted }}</span></div>
+                    </div>
+                    <p class="mt-5 flex items-center justify-center gap-2 text-sm text-teal-ink">
+                        <span>📧</span> Email xác nhận đã được gửi tới <b>{{ confirmation.customer_email }}</b>
+                    </p>
+                    <p class="mt-1 text-xs text-ink/50">Chúng tôi sẽ liên hệ để xác nhận trong thời gian sớm nhất.</p>
+                    <div class="mt-6 flex justify-center gap-3">
+                        <RouterLink to="/tours" class="rounded-md border-2 border-teal px-5 py-2.5 text-sm font-bold text-teal-ink transition hover:bg-teal hover:text-cream-soft">Xem thêm tour</RouterLink>
+                        <RouterLink to="/" class="rounded-md bg-rust px-5 py-2.5 text-sm font-bold text-cream-soft transition hover:bg-rust-soft">Về trang chủ</RouterLink>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- ============ MAIN GRID ============ -->
-        <section class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+        <section v-else class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
             <div class="grid gap-6 lg:grid-cols-3">
                 <!-- ===== FORM (left, 2 cols) ===== -->
                 <div class="space-y-6 lg:col-span-2">
@@ -300,8 +365,9 @@ function confirm() {
                         </div>
                     </div>
 
-                    <button type="button" class="flex w-full items-center justify-center gap-2 rounded-lg bg-rust py-4 font-display text-lg font-bold tracking-wide text-cream-soft shadow-md transition hover:bg-rust-soft" @click="confirm">
-                        REVIEW &amp; CONFIRM BOOKING <span>→</span>
+                    <button type="button" :disabled="submitting" class="flex w-full items-center justify-center gap-2 rounded-lg bg-rust py-4 font-display text-lg font-bold tracking-wide text-cream-soft shadow-md transition hover:bg-rust-soft disabled:opacity-70" @click="confirm">
+                        <span v-if="submitting" class="h-5 w-5 animate-spin rounded-full border-2 border-cream-soft/40 border-t-cream-soft"></span>
+                        {{ submitting ? 'ĐANG GỬI…' : 'REVIEW & CONFIRM BOOKING' }} <span v-if="!submitting">→</span>
                     </button>
                 </div>
 

@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Repositories\Contracts\BookingRepositoryInterface;
 use App\Repositories\Contracts\PostRepositoryInterface;
 use App\Repositories\Contracts\TourRepositoryInterface;
+use App\Repositories\Eloquent\BookingRepository;
 use App\Repositories\Eloquent\PostRepository;
 use App\Repositories\Eloquent\TourRepository;
 use Illuminate\Support\ServiceProvider;
@@ -21,5 +23,6 @@ class RepositoryServiceProvider extends ServiceProvider
     public array $bindings = [
         TourRepositoryInterface::class => TourRepository::class,
         PostRepositoryInterface::class => PostRepository::class,
+        BookingRepositoryInterface::class => BookingRepository::class,
     ];
 }

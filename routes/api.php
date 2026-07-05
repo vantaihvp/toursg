@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\PostController;
 use App\Http\Controllers\Api\TourController;
 use App\Http\Controllers\Api\TourImageController;
@@ -59,4 +60,19 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('posts/{post}', [PostController::class, 'destroy']);
     Route::post('posts/{post}/image', [PostController::class, 'uploadImage']);
     Route::delete('posts/{post}/image', [PostController::class, 'destroyImage']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Bookings
+|--------------------------------------------------------------------------
+| Public create (fires confirmation + admin emails); CMS management guarded.
+*/
+Route::post('bookings', [BookingController::class, 'store']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('bookings', [BookingController::class, 'index']);
+    Route::get('bookings/{booking}', [BookingController::class, 'show']);
+    Route::match(['put', 'patch'], 'bookings/{booking}', [BookingController::class, 'update']);
+    Route::delete('bookings/{booking}', [BookingController::class, 'destroy']);
 });

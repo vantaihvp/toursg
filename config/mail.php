@@ -115,4 +115,13 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Notification Address
+    |--------------------------------------------------------------------------
+    | Where new-booking notifications are sent.
+    */
+
+    'admin_address' => env('MAIL_ADMIN_ADDRESS', 'admin@tour.test'),
+
 ];
