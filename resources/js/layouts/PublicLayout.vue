@@ -21,10 +21,12 @@ const nav = [
 </script>
 
 <template>
-    <div class="min-h-screen bg-paper-grain font-sans text-ink">
+    <div class="min-h-screen bg-white font-sans text-ink">
+      <!-- Single centered container ("sheet"); outside it stays white. -->
+      <div class="mx-auto min-h-screen w-full max-w-6xl bg-paper-grain shadow-sm">
         <!-- Header -->
         <header class="relative z-20">
-            <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+            <div class="flex items-center justify-between gap-4 px-4 py-4 sm:px-6">
                 <BrandBadge />
 
                 <!-- Desktop nav -->
@@ -90,15 +92,13 @@ const nav = [
             </div>
         </header>
 
-        <main>
-            <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
-                <RouterView />
-            </div>
+        <main class="px-4 sm:px-6">
+            <RouterView />
         </main>
 
         <!-- Footer -->
         <footer id="site-footer" class="relative mt-4 border-t-2 border-dashed border-line bg-cream-soft/70">
-            <div class="mx-auto max-w-6xl px-6 py-12">
+            <div class="px-6 py-12">
                 <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-5">
                     <div class="lg:col-span-1">
                         <BrandBadge compact />
@@ -158,6 +158,7 @@ const nav = [
                 </div>
             </div>
         </footer>
+      </div>
 
         <ToastHost />
     </div>

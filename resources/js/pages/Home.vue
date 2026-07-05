@@ -173,7 +173,7 @@ const moments = [
 
         <!-- ============ CTA BANNER ============ -->
         <section class="py-8">
-            <RouterLink to="/tours" class="block overflow-hidden rounded-3xl shadow-lg transition hover:shadow-xl">
+            <RouterLink to="/tours" class="block overflow-hidden ">
                 <picture>
                     <source media="(max-width: 767px)" srcset="/images/home/letgo-mobile.webp" />
                     <img
