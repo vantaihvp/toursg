@@ -7,7 +7,9 @@ use App\Models\Tour;
 use Illuminate\Support\Carbon;
 
 /**
- * Aggregates booking/tour data for the CMS reports dashboard.
+ * Aggregates booking/tour data for the CMS reports dashboard. All figures
+ * respect the [from, to] date range (on created_at); the time-series picks
+ * hour/day/month buckets automatically based on the span.
  */
 class ReportService
 {
@@ -16,10 +18,10 @@ class ReportService
      */
     public function tourReport(?string $from = null, ?string $to = null): array
     {
-        $range = fn ($q) => $q
-            ->when($from, fn ($q) => $q->whereDate('created_at', '>=', $from))
-            ->when($to, fn ($q) => $q->whereDate('created_at', '<=', $to));
+        $start = $from ? Carbon::parse($from)->startOfDay() : Carbon::now()->startOfMonth()->subMonths(5);
+        $end = $to ? Carbon::parse($to)->endOfDay() : Carbon::now()->endOfDay();
 
+        $range = fn ($q) => $q->whereBetween('created_at', [$start, $end]);
         $active = fn ($q) => $range($q)->where('status', '!=', 'cancelled');
 
         // ---- Summary ----
@@ -53,24 +55,8 @@ class ReportService
             ];
         }
 
-        // ---- Revenue by month (last 6 months) ----
-        $months = [];
-        $cursor = Carbon::now()->startOfMonth()->subMonths(5);
-        for ($i = 0; $i < 6; $i++) {
-            $months[$cursor->format('Y-m')] = ['month' => $cursor->format('m/Y'), 'revenue' => 0.0, 'bookings' => 0];
-            $cursor->addMonth();
-        }
-        $monthRaw = Booking::query()
-            ->where('status', '!=', 'cancelled')
-            ->where('created_at', '>=', Carbon::now()->startOfMonth()->subMonths(5))
-            ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as ym, COUNT(*) as c, COALESCE(SUM(total),0) as t")
-            ->groupBy('ym')->get();
-        foreach ($monthRaw as $row) {
-            if (isset($months[$row->ym])) {
-                $months[$row->ym]['revenue'] = (float) $row->t;
-                $months[$row->ym]['bookings'] = (int) $row->c;
-            }
-        }
+        // ---- Adaptive time series ----
+        [$series, $granularity] = $this->buildSeries($start, $end);
 
         // ---- Top tours (split each booking's total across its tours) ----
         $tourStats = [];
@@ -99,9 +85,74 @@ class ReportService
             ],
             'by_status' => $byStatus,
             'payment' => $payment,
-            'revenue_by_month' => array_values($months),
+            'series' => $series,
+            'granularity' => $granularity,
             'top_tours' => $topTours,
-            'range' => ['from' => $from, 'to' => $to],
+            'range' => ['from' => $start->toDateString(), 'to' => $end->toDateString()],
         ];
+    }
+
+    /**
+     * Build a revenue/booking time series bucketed by hour, day, or month
+     * depending on the span of the range.
+     *
+     * @return array{0: array<int, array{label: string, revenue: float, bookings: int}>, 1: string}
+     */
+    private function buildSeries(Carbon $start, Carbon $end): array
+    {
+        $days = $start->diffInDays($end);
+        $base = fn () => Booking::query()->where('status', '!=', 'cancelled')->whereBetween('created_at', [$start, $end]);
+
+        if ($days <= 1) {
+            // Hourly buckets for a single day.
+            $rows = $base()->selectRaw('HOUR(created_at) as k, COUNT(*) as c, COALESCE(SUM(total),0) as t')
+                ->groupBy('k')->get()->keyBy('k');
+            $series = [];
+            for ($h = 0; $h < 24; $h++) {
+                $series[] = [
+                    'label' => sprintf('%02d:00', $h),
+                    'revenue' => (float) ($rows[$h]->t ?? 0),
+                    'bookings' => (int) ($rows[$h]->c ?? 0),
+                ];
+            }
+
+            return [$series, 'hour'];
+        }
+
+        if ($days <= 62) {
+            // Daily buckets.
+            $rows = $base()->selectRaw("DATE_FORMAT(created_at, '%Y-%m-%d') as k, COUNT(*) as c, COALESCE(SUM(total),0) as t")
+                ->groupBy('k')->get()->keyBy('k');
+            $series = [];
+            $cursor = $start->copy()->startOfDay();
+            while ($cursor <= $end) {
+                $key = $cursor->format('Y-m-d');
+                $series[] = [
+                    'label' => $cursor->format('d/m'),
+                    'revenue' => (float) ($rows[$key]->t ?? 0),
+                    'bookings' => (int) ($rows[$key]->c ?? 0),
+                ];
+                $cursor->addDay();
+            }
+
+            return [$series, 'day'];
+        }
+
+        // Monthly buckets.
+        $rows = $base()->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as k, COUNT(*) as c, COALESCE(SUM(total),0) as t")
+            ->groupBy('k')->get()->keyBy('k');
+        $series = [];
+        $cursor = $start->copy()->startOfMonth();
+        while ($cursor <= $end) {
+            $key = $cursor->format('Y-m');
+            $series[] = [
+                'label' => $cursor->format('m/Y'),
+                'revenue' => (float) ($rows[$key]->t ?? 0),
+                'bookings' => (int) ($rows[$key]->c ?? 0),
+            ];
+            $cursor->addMonth();
+        }
+
+        return [$series, 'month'];
     }
 }
