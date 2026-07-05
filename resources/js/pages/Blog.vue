@@ -27,7 +27,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div class="py-8">
         <div class="text-center">
             <p class="font-script text-3xl text-teal">Stories from</p>
             <h1 class="font-display text-5xl font-black tracking-tight text-rust sm:text-6xl">THE BLOG</h1>

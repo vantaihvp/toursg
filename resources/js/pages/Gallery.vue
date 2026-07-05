@@ -43,7 +43,7 @@ const hasPhotos = computed(() => photos.value.length > 0);
 </script>
 
 <template>
-    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div class="py-8">
         <!-- Heading -->
         <div class="text-center">
             <p class="font-script text-4xl text-rust">Moments</p>

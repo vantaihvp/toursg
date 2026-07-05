@@ -37,7 +37,7 @@ const moments = [
 <template>
     <div>
         <!-- ============ HERO ============ -->
-        <section class="mx-auto max-w-6xl px-4 pb-6 pt-2 sm:px-6">
+        <section class="pb-6 pt-2">
             <div class="grid items-center gap-8 lg:grid-cols-2">
                 <!-- Left copy -->
                 <div class="relative">
@@ -122,7 +122,7 @@ const moments = [
         </section>
 
         <!-- ============ FEATURES ============ -->
-        <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <section class="py-8">
             <div class="rounded-3xl border border-line bg-cream-soft/80 px-4 py-8 shadow-sm sm:px-8">
                 <div class="grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
                     <!-- Vintage rides -->
@@ -173,7 +173,7 @@ const moments = [
         </section>
 
         <!-- ============ POPULAR TOURS ============ -->
-        <section id="popular" class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <section id="popular" class="py-10">
             <div class="mb-8 flex items-center justify-center gap-3">
                 <span class="text-mustard">〰️</span>
                 <h2 class="font-script text-4xl text-teal sm:text-5xl">Our Popular Tours</h2>
@@ -219,7 +219,7 @@ const moments = [
         </section>
 
         <!-- ============ CTA BANNER ============ -->
-        <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <section class="py-8">
             <div class="relative overflow-hidden rounded-3xl bg-teal shadow-lg">
                 <div class="grid items-center gap-4 md:grid-cols-2">
                     <div class="relative z-10 p-8 sm:p-10">
@@ -255,7 +255,7 @@ const moments = [
         </section>
 
         <!-- ============ MOMENTS ============ -->
-        <section id="moments" class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <section id="moments" class="py-10">
             <div class="mb-6">
                 <h2 class="font-script text-4xl text-rust">Moments</h2>
                 <p class="font-display text-xs font-bold uppercase tracking-[0.3em] text-ink/60">From our journeys</p>

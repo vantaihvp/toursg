@@ -122,7 +122,7 @@ async function confirm() {
 <template>
     <div>
         <!-- ============ BOOKING HERO ============ -->
-        <section class="mx-auto max-w-6xl px-4 pb-4 pt-2 sm:px-6">
+        <section class="pb-4 pt-2">
             <div class="grid items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
                 <div class="flex items-end justify-center gap-2 lg:justify-start">
                     <span style="font-size:96px" class="drop-shadow-lg">🚐</span>
@@ -156,8 +156,8 @@ async function confirm() {
         </section>
 
         <!-- ============ SUCCESS ============ -->
-        <section v-if="confirmation" class="mx-auto max-w-2xl px-4 pb-16 sm:px-6">
-            <div class="overflow-hidden rounded-3xl border border-line bg-cream-soft text-center shadow-lg">
+        <section v-if="confirmation" class="pb-16">
+            <div class="mx-auto max-w-2xl overflow-hidden rounded-3xl border border-line bg-cream-soft text-center shadow-lg">
                 <div class="bg-teal px-6 py-8">
                     <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-cream-soft text-3xl">✓</div>
                     <h2 class="mt-4 font-script text-4xl text-cream-soft">Cảm ơn bạn!</h2>
@@ -184,7 +184,7 @@ async function confirm() {
         </section>
 
         <!-- ============ MAIN GRID ============ -->
-        <section v-else class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+        <section v-else class="pb-12">
             <div class="grid gap-6 lg:grid-cols-3">
                 <!-- ===== FORM (left, 2 cols) ===== -->
                 <div class="space-y-6 lg:col-span-2">
