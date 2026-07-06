@@ -32,7 +32,7 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
 <template>
     <div>
         <!-- ============ HERO ============ -->
-        <section class="pb-6 pt-2 -mt-[95px]">
+        <section class="pb-2 pt-2 -mt-[95px]">
             <div class="grid items-center gap-8 lg:grid-cols-12">
                 <!-- Left copy -->
                 <div class="relative lg:col-span-4 pl-4">
@@ -76,10 +76,10 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
         </section>
 
         <!-- ============ FEATURES ============ -->
-        <section class="features relative py-8 px-4">
-            <div class="grid grid-cols-6 gap-4">
-                <div class="col-span-5 col-start-2">
-                    <div class="rounded-3xl border border-line bg-cream-soft/80 px-4 py-8 shadow-sm sm:px-8">
+        <section class="features relative py-4 px-4">
+            <div class="grid grid-cols-8 gap-4">
+                <div class="col-span-7 col-start-2">
+                    <div class="rounded-3xl border border-line bg-paper-grain px-4 py-8 shadow-sm sm:px-8">
                 <div class="grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
                     <!-- Vintage rides -->
                     <div class="flex flex-col items-center px-3 text-center lg:border-r lg:border-dashed lg:border-line">
@@ -137,7 +137,7 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
                         :to="`/tours/${tour.slug}`"
                         class="group block overflow-hidden rounded-2xl border border-line bg-cream-soft shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
                     >
-                        <div class="h-44 overflow-hidden">
+                        <div class="aspect-square overflow-hidden">
                             <img v-if="tour.image_url" :src="tour.image_url" :alt="tour.name" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                             <div v-else class="flex h-full items-center justify-center" :style="{ background: PALETTE[i % 4].bg }">
                                 <span class="transition duration-500 group-hover:scale-110" style="font-size:76px">{{ PALETTE[i % 4].emoji }}</span>
@@ -213,11 +213,9 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
 .features::before {
     content: '';
     position: absolute;
-    left: 0.5rem;
-    top: 50%;
-    width: 9rem;
+    left: -16px;
+    top: -35%;
     height: 10rem;
-    transform: translateY(-50%) rotate(-6deg);
     background: url('/images/home/tem-features.webp') center / contain no-repeat;
     filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.15));
     z-index: 10;
@@ -226,8 +224,7 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
 
 @media (min-width: 1280px) {
     .features::before {
-        width: 11rem;
-        height: 12rem;
+        width: 20rem;
     }
 }
 
