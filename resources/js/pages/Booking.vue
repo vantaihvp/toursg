@@ -4,6 +4,7 @@ import MiniCalendar from '../components/MiniCalendar.vue';
 import { useToast } from '../composables/useToast';
 import bookingApi from '../services/bookingApi';
 import tourApi from '../services/tourApi';
+import { countries, flag } from '../data/countries';
 
 const toast = useToast();
 const submitting = ref(false);
@@ -89,8 +90,6 @@ function removeTour(id) {
 function stepAdults(d) { adults.value = Math.max(1, adults.value + d); }
 function stepChildren(d) { children.value = Math.max(0, children.value + d); }
 
-const nationalities = ['Vietnam', 'United States', 'United Kingdom', 'Australia', 'Canada', 'France', 'Germany', 'Japan', 'South Korea', 'Singapore', 'Other'];
-const phoneCodes = ['+84', '+1', '+44', '+61', '+65', '+81', '+82', '+33', '+49'];
 
 function isoDate(d) {
     const p = (n) => String(n).padStart(2, '0');
@@ -98,10 +97,10 @@ function isoDate(d) {
 }
 
 async function confirm() {
-    if (!selectedTours.value.length) return toast.error('Vui lòng chọn ít nhất một tour.');
-    if (!form.name.trim()) return toast.error('Vui lòng nhập họ tên.');
-    if (!form.email.trim()) return toast.error('Vui lòng nhập email.');
-    if (!form.phone.trim()) return toast.error('Vui lòng nhập số điện thoại.');
+    if (!selectedTours.value.length) return toast.error('Please select at least one tour.');
+    if (!form.name.trim()) return toast.error('Please enter your full name.');
+    if (!form.email.trim()) return toast.error('Please enter your email.');
+    if (!form.phone.trim()) return toast.error('Please enter your phone number.');
 
     submitting.value = true;
     try {
@@ -120,14 +119,14 @@ async function confirm() {
             notes: form.notes || null,
         });
         confirmation.value = booking;
-        toast.success('Đặt tour thành công! Kiểm tra email xác nhận của bạn.');
+        toast.success('Booking successful! Please check your confirmation email.');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
         if (e.response?.status === 422) {
             const first = Object.values(e.response.data.errors ?? {})[0]?.[0];
-            toast.error(first ?? 'Vui lòng kiểm tra lại thông tin.');
+            toast.error(first ?? 'Please check your information.');
         } else {
-            toast.error(e.response?.data?.message ?? 'Đặt tour thất bại. Vui lòng thử lại.');
+            toast.error(e.response?.data?.message ?? 'Booking failed. Please try again.');
         }
     } finally {
         submitting.value = false;
@@ -136,7 +135,7 @@ async function confirm() {
 </script>
 
 <template>
-    <div>
+    <div class="px-4">
         <!-- ============ BOOKING HERO ============ -->
         <section class="pb-4 pt-2">
             <div class="grid items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
@@ -176,24 +175,24 @@ async function confirm() {
             <div class="mx-auto max-w-2xl overflow-hidden rounded-3xl border border-line bg-cream-soft text-center shadow-lg">
                 <div class="bg-teal px-6 py-8">
                     <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-cream-soft text-3xl">✓</div>
-                    <h2 class="mt-4 font-script text-4xl text-cream-soft">Cảm ơn bạn!</h2>
-                    <p class="mt-1 text-sm text-cream-soft/85">Yêu cầu đặt tour đã được gửi thành công.</p>
+                    <h2 class="mt-4 font-script text-4xl text-cream-soft">Thank you!</h2>
+                    <p class="mt-1 text-sm text-cream-soft/85">Your booking request has been sent successfully.</p>
                 </div>
                 <div class="p-6 sm:p-8">
-                    <p class="text-sm text-ink/60">Mã đặt chỗ của bạn</p>
+                    <p class="text-sm text-ink/60">Your booking reference</p>
                     <p class="font-display text-3xl font-black tracking-wide text-rust">{{ confirmation.reference }}</p>
                     <div class="mx-auto mt-5 max-w-sm space-y-2 rounded-xl border border-line bg-white p-5 text-left text-sm">
-                        <div class="flex justify-between"><span class="text-ink/60">Ngày tour</span><span class="font-medium text-ink">{{ confirmation.tour_date_label }}</span></div>
-                        <div class="flex justify-between"><span class="text-ink/60">Số khách</span><span class="font-medium text-ink">{{ confirmation.guests }} khách</span></div>
-                        <div class="flex justify-between border-t border-line pt-2"><span class="text-ink/60">Tổng thanh toán</span><span class="font-display text-lg font-black text-rust">{{ confirmation.total_formatted }}</span></div>
+                        <div class="flex justify-between"><span class="text-ink/60">Tour date</span><span class="font-medium text-ink">{{ confirmation.tour_date_label }}</span></div>
+                        <div class="flex justify-between"><span class="text-ink/60">Guests</span><span class="font-medium text-ink">{{ confirmation.guests }} guests</span></div>
+                        <div class="flex justify-between border-t border-line pt-2"><span class="text-ink/60">Total payment</span><span class="font-display text-lg font-black text-rust">{{ confirmation.total_formatted }}</span></div>
                     </div>
                     <p class="mt-5 flex items-center justify-center gap-2 text-sm text-teal-ink">
-                        <span>📧</span> Email xác nhận đã được gửi tới <b>{{ confirmation.customer_email }}</b>
+                        <span>📧</span> A confirmation email has been sent to <b>{{ confirmation.customer_email }}</b>
                     </p>
-                    <p class="mt-1 text-xs text-ink/50">Chúng tôi sẽ liên hệ để xác nhận trong thời gian sớm nhất.</p>
+                    <p class="mt-1 text-xs text-ink/50">We'll contact you to confirm shortly.</p>
                     <div class="mt-6 flex justify-center gap-3">
-                        <RouterLink to="/tours" class="rounded-md border-2 border-teal px-5 py-2.5 text-sm font-bold text-teal-ink transition hover:bg-teal hover:text-cream-soft">Xem thêm tour</RouterLink>
-                        <RouterLink to="/" class="rounded-md bg-rust px-5 py-2.5 text-sm font-bold text-cream-soft transition hover:bg-rust-soft">Về trang chủ</RouterLink>
+                        <RouterLink to="/tours" class="rounded-md border-2 border-teal px-5 py-2.5 text-sm font-bold text-teal-ink transition hover:bg-teal hover:text-cream-soft">Explore more tours</RouterLink>
+                        <RouterLink to="/" class="rounded-md bg-rust px-5 py-2.5 text-sm font-bold text-cream-soft transition hover:bg-rust-soft">Back to home</RouterLink>
                     </div>
                 </div>
             </div>
@@ -240,7 +239,7 @@ async function confirm() {
                                 <div class="p-3">
                                     <p class="text-sm font-bold text-ink">{{ tour.name }}</p>
                                     <p class="mt-1 line-clamp-2 text-xs leading-snug text-ink/60">{{ tour.description }}</p>
-                                    <p class="mt-2 text-sm font-bold text-rust">{{ usdShort(tour.price_adult_usd) }} <span class="text-xs font-normal text-ink/50">/ người lớn</span></p>
+                                    <p class="mt-2 text-sm font-bold text-rust">{{ usdShort(tour.price_adult_usd) }} <span class="text-xs font-normal text-ink/50">/ adult</span></p>
                                 </div>
                             </button>
                             <p v-if="!loadingTours && !tours.length" class="col-span-full py-6 text-center text-sm text-ink/50">Chưa có tour nào.</p>
@@ -334,8 +333,8 @@ async function confirm() {
                             <div>
                                 <label class="mb-1 block text-sm font-medium text-ink">Phone / WhatsApp <span class="text-rust">*</span></label>
                                 <div class="flex gap-2">
-                                    <select v-model="form.phoneCode" class="rounded-lg border border-line bg-white px-2 py-2.5 text-sm focus:border-teal focus:outline-none">
-                                        <option v-for="c in phoneCodes" :key="c">{{ c }}</option>
+                                    <select v-model="form.phoneCode" class="max-w-[7.5rem] rounded-lg border border-line bg-white px-2 py-2.5 text-sm focus:border-teal focus:outline-none">
+                                        <option v-for="c in countries" :key="c.i" :value="c.d">{{ flag(c.i) }} {{ c.d }}</option>
                                     </select>
                                     <input v-model="form.phone" type="tel" placeholder="Enter your phone number" class="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm placeholder:text-ink/40 focus:border-teal focus:outline-none" />
                                 </div>
@@ -344,7 +343,7 @@ async function confirm() {
                                 <label class="mb-1 block text-sm font-medium text-ink">Nationality <span class="text-rust">*</span></label>
                                 <select v-model="form.nationality" class="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-teal focus:outline-none" :class="!form.nationality && 'text-ink/40'">
                                     <option value="" disabled>Select your nationality</option>
-                                    <option v-for="n in nationalities" :key="n">{{ n }}</option>
+                                    <option v-for="c in countries" :key="c.i" :value="c.n">{{ flag(c.i) }} {{ c.n }}</option>
                                 </select>
                             </div>
                             <div class="sm:col-span-2">
@@ -420,8 +419,8 @@ async function confirm() {
                                             <p class="text-sm font-bold text-ink">{{ tour.name }}</p>
                                             <button type="button" class="flex h-5 w-5 items-center justify-center rounded-full bg-rust text-xs text-white transition hover:bg-rust-soft" @click="removeTour(tour.id)">✕</button>
                                         </div>
-                                        <p class="text-xs text-ink/60">{{ usdShort(tour.price_adult_usd) }} × {{ adults }} người lớn</p>
-                                        <p v-if="children" class="text-xs text-ink/60">{{ usdShort(tour.price_child_usd) }} × {{ children }} trẻ em</p>
+                                        <p class="text-xs text-ink/60">{{ usdShort(tour.price_adult_usd) }} × {{ adults }} adults</p>
+                                        <p v-if="children" class="text-xs text-ink/60">{{ usdShort(tour.price_child_usd) }} × {{ children }} children</p>
                                         <p class="mt-0.5 text-sm font-bold text-rust">{{ usdShort(perTour(tour)) }}</p>
                                     </div>
                                 </div>
@@ -444,7 +443,7 @@ async function confirm() {
                                             </thead>
                                             <tbody>
                                                 <tr v-for="tour in selectedTours" :key="tour.id" class="border-t border-line">
-                                                    <td class="p-2 text-ink">{{ tour.name }}<br /><span class="text-[10px] text-ink/50">({{ guests }} khách)</span></td>
+                                                    <td class="p-2 text-ink">{{ tour.name }}<br /><span class="text-[10px] text-ink/50">({{ guests }} guests)</span></td>
                                                     <td class="p-2 text-right text-ink/50 line-through">{{ usdShort(perTour(tour)) }}</td>
                                                     <td class="p-2 text-right font-semibold text-teal">{{ Math.round(discountRate * 100) }}%</td>
                                                     <td class="p-2 text-right font-bold text-ink">{{ usd(perTourPay(tour)) }}</td>
