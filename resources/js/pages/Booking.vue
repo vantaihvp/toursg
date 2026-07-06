@@ -137,7 +137,7 @@ async function confirm() {
 <template>
     <div class="px-4">
         <!-- ============ BOOKING HERO ============ -->
-        <section class="pb-4 pt-2">
+        <section class="pb-4 pt-2 -mt-[70px]">
             <img
                 src="/images/tours/book-your-saigon-adventure.webp"
                 alt="Book your Saigon Adventure"

@@ -42,7 +42,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="py-8">
+    <div class="py-8 px-4">
         <!-- Heading -->
         <div class="text-center">
             <p class="font-script text-3xl text-teal">Explore</p>
@@ -66,7 +66,7 @@ onMounted(async () => {
         <p v-else-if="error" class="mt-10 text-center text-rust">{{ error }}</p>
         <p v-else-if="!filtered.length" class="mt-10 text-center text-ink/60">Không tìm thấy tour phù hợp.</p>
 
-        <div v-else class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div v-else class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <RouterLink
                 v-for="tour in filtered"
                 :key="tour.id"

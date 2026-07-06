@@ -25,12 +25,8 @@ const nav = [
       <!-- Single centered container ("sheet"); outside it stays white. -->
       <div class="mx-auto min-h-screen w-full max-w-6xl bg-paper-grain shadow-sm">
         <!-- Header -->
-        <header class="relative z-20">
-            <div style="
-                position: absolute;
-                z-index: -1;
-                width: 470px;
-            "><img src="/images/home/bgtop.webp"></div>
+        <header class="relative z-20" id="header">
+            <div class="absolute z-[-1] w-85 lg:w-117.5"><img src="/images/home/bgtop.webp" class="w-full"></div>
             <div style="
                 position: absolute;
                 z-index: -1;
@@ -138,16 +134,6 @@ const nav = [
                     </div>
 
                     <div>
-                        <h4 class="font-display text-sm font-bold uppercase tracking-widest text-rust">Info</h4>
-                        <ul class="mt-3 space-y-2 text-sm text-ink/80">
-                            <li><a href="#" class="hover:text-rust">FAQ</a></li>
-                            <li><a href="#" class="hover:text-rust">Terms &amp; Conditions</a></li>
-                            <li><a href="#" class="hover:text-rust">Privacy Policy</a></li>
-                            <li><a href="#site-footer" class="hover:text-rust">Contact Us</a></li>
-                        </ul>
-                    </div>
-
-                    <div>
                         <h4 class="font-display text-sm font-bold uppercase tracking-widest text-rust">Stay in the loop</h4>
                         <p class="mt-3 text-sm text-ink/70">Subscribe for travel tips, exclusive offers and updates.</p>
                         <form class="mt-3" @submit.prevent>
@@ -184,5 +170,23 @@ const nav = [
     height: 240px;
     position: absolute;
     bottom: 0;
+}
+#site-footer::after{
+    content: '';
+    background: url(/images/tours/bgb2.webp) center / contain no-repeat;
+    width: 240px;
+    height: 240px;
+    position: absolute;
+    bottom: 0;
+    right: -8px;
+}
+#header::after{
+    content: '';
+    background: url(/images/tours/bgt2.webp) center / contain no-repeat;
+    width: 359px;
+    height: 95px;
+    position: absolute;
+    top: 0;
+    right: 0;
 }
 </style>

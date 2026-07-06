@@ -29,7 +29,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="py-8">
+    <div class="py-8 px-4">
         <div v-if="loading" class="h-96 animate-pulse rounded-3xl bg-cream-soft"></div>
 
         <div v-else-if="notFound" class="py-20 text-center">
