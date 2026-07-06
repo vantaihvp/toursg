@@ -76,13 +76,7 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
         </section>
 
         <!-- ============ FEATURES ============ -->
-        <section class="relative py-8 px-4">
-            <!-- Con tem trang trí (bên trái, đè mép thẻ) -->
-            <img
-                src="/images/home/tem-features.webp"
-                alt=""
-                class="pointer-events-none absolute left-2 top-1/2 z-10 hidden w-36 -translate-y-1/2 -rotate-6 drop-shadow-md lg:block xl:w-44"
-            />
+        <section class="features relative py-8 px-4">
             <div class="grid grid-cols-6 gap-4">
                 <div class="col-span-5 col-start-2">
                     <div class="rounded-3xl border border-line bg-cream-soft/80 px-4 py-8 shadow-sm sm:px-8">
@@ -213,3 +207,33 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
         </section>
     </div>
 </template>
+
+<style scoped>
+/* Con tem trang trí bên trái khối FEATURES (chỉ desktop). */
+.features::before {
+    content: '';
+    position: absolute;
+    left: 0.5rem;
+    top: 50%;
+    width: 9rem;
+    height: 10rem;
+    transform: translateY(-50%) rotate(-6deg);
+    background: url('/images/home/tem-features.webp') center / contain no-repeat;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.15));
+    z-index: 10;
+    pointer-events: none;
+}
+
+@media (min-width: 1280px) {
+    .features::before {
+        width: 11rem;
+        height: 12rem;
+    }
+}
+
+@media (max-width: 1023px) {
+    .features::before {
+        display: none;
+    }
+}
+</style>
