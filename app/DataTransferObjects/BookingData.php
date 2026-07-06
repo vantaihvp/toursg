@@ -10,7 +10,7 @@ namespace App\DataTransferObjects;
 final readonly class BookingData
 {
     /**
-     * @param  array<int, array{key?: string, name: string}>  $tours
+     * @param  array<int, array{id?: int|null, name: string}>  $tours
      */
     public function __construct(
         public string $customerName,
@@ -43,7 +43,7 @@ final readonly class BookingData
             adults: (int) $v['adults'],
             children: (int) ($v['children'] ?? 0),
             tours: array_map(
-                fn ($t) => ['key' => $t['key'] ?? null, 'name' => $t['name']],
+                fn ($t) => ['id' => $t['id'] ?? null, 'name' => $t['name']],
                 $v['tours'],
             ),
             paymentMethod: $v['payment_method'] ?? 'cash',

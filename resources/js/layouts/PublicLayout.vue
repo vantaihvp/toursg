@@ -108,11 +108,11 @@ const nav = [
         </main>
 
         <!-- Footer -->
-        <footer id="site-footer" class="relative mt-4 border-t-2 border-dashed border-line bg-cream-soft/70">
-            <div class="px-6 py-12">
+        <footer id="site-footer" class="relative mt-4">
+            <div class="px-6 py-6">
                 <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-5">
                     <div class="lg:col-span-1">
-                        <BrandBadge compact />
+                        <!-- <BrandBadge compact /> -->
                     </div>
 
                     <div>
@@ -163,9 +163,8 @@ const nav = [
                     </div>
                 </div>
 
-                <div class="mt-10 flex items-center justify-between border-t border-line pt-6">
-                    <p class="text-xs text-ink/60">© 2025 The Retro Paths. All rights reserved.</p>
-                    <span class="text-3xl" aria-hidden="true">🛵</span>
+                <div class="mt-0 flex items-center justify-between pt-2">
+                    <p class="text-xs text-ink/60 text-center m-auto">© 2025 The Retro Paths. All rights reserved.</p>
                 </div>
             </div>
         </footer>
@@ -174,3 +173,16 @@ const nav = [
         <ToastHost />
     </div>
 </template>
+<style scoped>
+#site-footer{
+    background: #f9e8cd;
+}
+#site-footer::before{
+    content: '';
+    background: url(/images/tours/bgb1.webp) center / contain no-repeat;
+    width: 240px;
+    height: 240px;
+    position: absolute;
+    bottom: 0;
+}
+</style>

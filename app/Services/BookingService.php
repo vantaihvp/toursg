@@ -6,6 +6,7 @@ use App\DataTransferObjects\BookingData;
 use App\Mail\BookingConfirmationMail;
 use App\Mail\NewBookingAdminMail;
 use App\Models\Booking;
+use App\Models\Tour;
 use App\Repositories\Contracts\BookingRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Log;
@@ -42,9 +43,31 @@ class BookingService
     {
         $guests = max(1, $data->guests());
         $rate = $this->discountRate($guests);
-        $price = $this->pricePerPerson();
-        $perTour = $guests * $price;
-        $subtotal = count($data->tours) * $perTour;
+        $fallback = $this->pricePerPerson(); // used when a tour has no DB record
+
+        // Look up the real tours (USD prices) from the database.
+        $ids = array_values(array_filter(array_column($data->tours, 'id')));
+        $dbTours = $ids
+            ? Tour::query()->whereIn('id', $ids)->get()->keyBy('id')
+            : collect();
+
+        $lines = [];
+        $subtotal = 0.0;
+        foreach ($data->tours as $t) {
+            $tour = ($t['id'] ?? null) ? $dbTours->get($t['id']) : null;
+            $adultPrice = $tour ? (float) $tour->price_adult_usd : $fallback;
+            $childPrice = $tour ? (float) $tour->price_child_usd : $fallback;
+            $lineTotal = $data->adults * $adultPrice + $data->children * $childPrice;
+            $subtotal += $lineTotal;
+            $lines[] = [
+                'id' => $t['id'] ?? null,
+                'name' => $tour?->name ?? $t['name'],
+                'adult_price' => $adultPrice,
+                'child_price' => $childPrice,
+                'total' => $lineTotal,
+            ];
+        }
+
         $discount = round($subtotal * $rate / 100, 2);
 
         $booking = $this->bookings->create([
@@ -58,8 +81,8 @@ class BookingService
             'tour_time' => $data->tourTime,
             'adults' => $data->adults,
             'children' => $data->children,
-            'tours' => $data->tours,
-            'price_per_person' => $price,
+            'tours' => $lines,
+            'price_per_person' => $fallback,
             'discount_rate' => $rate,
             'subtotal' => $subtotal,
             'discount' => $discount,

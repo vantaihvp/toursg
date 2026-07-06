@@ -27,7 +27,7 @@ class StoreBookingRequest extends FormRequest
             'adults' => ['required', 'integer', 'min:1', 'max:50'],
             'children' => ['nullable', 'integer', 'min:0', 'max:50'],
             'tours' => ['required', 'array', 'min:1'],
-            'tours.*.key' => ['nullable', 'string', 'max:50'],
+            'tours.*.id' => ['nullable', 'integer', 'exists:tours,id'],
             'tours.*.name' => ['required', 'string', 'max:255'],
             'payment_method' => ['required', 'in:cash,bank'],
             'notes' => ['nullable', 'string', 'max:2000'],

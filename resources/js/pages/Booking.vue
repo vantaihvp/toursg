@@ -1,25 +1,40 @@
 <script setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import MiniCalendar from '../components/MiniCalendar.vue';
 import { useToast } from '../composables/useToast';
 import bookingApi from '../services/bookingApi';
+import tourApi from '../services/tourApi';
 
 const toast = useToast();
 const submitting = ref(false);
 const confirmation = ref(null);
-const PRICE = 185; // USD per person, per tour
 
-const TOURS = [
-    { id: 'city', name: 'City Heritage Tour', desc: 'Discover iconic landmarks and timeless stories.', emoji: '🚌', bg: 'linear-gradient(160deg,#bcd9d3,#e7d9b4)' },
-    { id: 'food', name: 'Vintage Food Tour', desc: 'A delicious adventure through local eats.', emoji: '🚗', bg: 'linear-gradient(160deg,#e8c39a,#e7d1a6)' },
-    { id: 'thennow', name: 'Then & Now Tour', desc: 'See how Saigon has changed over the decades.', emoji: '🚙', bg: 'linear-gradient(160deg,#c7dbe4,#dfe7d2)' },
-    { id: 'sunset', name: 'Sunset Escape Tour', desc: 'Relax, unwind and chase the sunset in style.', emoji: '🚐', bg: 'linear-gradient(160deg,#f0c27b,#e9a05a)' },
+// Tours loaded from the database via the API.
+const tours = ref([]);
+const loadingTours = ref(true);
+const PALETTE = [
+    { emoji: '🚌', bg: 'linear-gradient(160deg,#bcd9d3,#e7d9b4)' },
+    { emoji: '🚗', bg: 'linear-gradient(160deg,#e8c39a,#e7d1a6)' },
+    { emoji: '🚙', bg: 'linear-gradient(160deg,#c7dbe4,#dfe7d2)' },
+    { emoji: '🚐', bg: 'linear-gradient(160deg,#f0c27b,#e9a05a)' },
 ];
+const placeholder = (i) => PALETTE[i % PALETTE.length];
 
-// Selection & guests (defaults mirror the reference).
-const selectedIds = ref(['food', 'thennow']);
-const adults = ref(4);
-const children = ref(1);
+// Selection & guests.
+const selectedIds = ref([]);
+const adults = ref(2);
+const children = ref(0);
+
+onMounted(async () => {
+    try {
+        const res = await tourApi.list({ per_page: 12 });
+        tours.value = res.data ?? [];
+        // Pre-select the first two tours by default.
+        selectedIds.value = tours.value.slice(0, 2).map((t) => t.id);
+    } finally {
+        loadingTours.value = false;
+    }
+});
 
 // Date — default a week out so the calendar shows a picked date.
 const defaultDate = new Date();
@@ -34,7 +49,7 @@ const payment = ref('cash');
 
 // ---- Derived state ----
 const guests = computed(() => adults.value + children.value);
-const selectedTours = computed(() => TOURS.filter((t) => selectedIds.value.includes(t.id)));
+const selectedTours = computed(() => tours.value.filter((t) => selectedIds.value.includes(t.id)));
 
 const discountRate = computed(() => {
     const g = guests.value;
@@ -44,14 +59,15 @@ const discountRate = computed(() => {
     return 0;
 });
 
-const perTourBase = computed(() => guests.value * PRICE);
-const perTourPay = computed(() => perTourBase.value * (1 - discountRate.value));
-const subtotal = computed(() => selectedTours.value.length * perTourBase.value);
+// Per-tour pricing from each tour's real USD prices (adult/child).
+const perTour = (t) => adults.value * (t.price_adult_usd ?? 0) + children.value * (t.price_child_usd ?? 0);
+const perTourPay = (t) => perTour(t) * (1 - discountRate.value);
+const subtotal = computed(() => selectedTours.value.reduce((s, t) => s + perTour(t), 0));
 const discountAmount = computed(() => subtotal.value * discountRate.value);
 const total = computed(() => subtotal.value - discountAmount.value);
 
-const usd = (n) => 'USD ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const usdShort = (n) => 'USD ' + n.toLocaleString('en-US');
+const usd = (n) => 'USD ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const usdShort = (n) => 'USD ' + Number(n || 0).toLocaleString('en-US');
 
 const dateLabel = computed(() =>
     date.value
@@ -99,7 +115,7 @@ async function confirm() {
             tour_time: '6:30 PM – 10:00 PM',
             adults: adults.value,
             children: children.value,
-            tours: selectedTours.value.map((t) => ({ key: t.id, name: t.name })),
+            tours: selectedTours.value.map((t) => ({ id: t.id, name: t.name })),
             payment_method: payment.value,
             notes: form.notes || null,
         });
@@ -197,16 +213,23 @@ async function confirm() {
                         <p class="mt-1 pl-10 text-sm text-ink/60">Select one or more tours you'd like to book.</p>
 
                         <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                            <template v-if="loadingTours">
+                                <div v-for="i in 4" :key="i" class="h-48 animate-pulse rounded-xl bg-cream-soft"></div>
+                            </template>
                             <button
-                                v-for="tour in TOURS"
+                                v-for="(tour, i) in tours"
+                                v-else
                                 :key="tour.id"
                                 type="button"
                                 class="overflow-hidden rounded-xl border-2 bg-white text-left transition"
                                 :class="selectedIds.includes(tour.id) ? 'border-rust shadow-md' : 'border-line hover:border-teal/40'"
                                 @click="toggleTour(tour.id)"
                             >
-                                <div class="relative flex h-24 items-center justify-center" :style="{ background: tour.bg }">
-                                    <span style="font-size:44px">{{ tour.emoji }}</span>
+                                <div class="relative h-24 overflow-hidden">
+                                    <img v-if="tour.image_url" :src="tour.image_url" :alt="tour.name" class="h-full w-full object-cover" />
+                                    <div v-else class="flex h-full items-center justify-center" :style="{ background: placeholder(i).bg }">
+                                        <span style="font-size:44px">{{ placeholder(i).emoji }}</span>
+                                    </div>
                                     <span
                                         class="absolute left-2 top-2 flex h-5 w-5 items-center justify-center rounded border-2"
                                         :class="selectedIds.includes(tour.id) ? 'border-rust bg-rust text-white' : 'border-ink/30 bg-white/80'"
@@ -216,10 +239,11 @@ async function confirm() {
                                 </div>
                                 <div class="p-3">
                                     <p class="text-sm font-bold text-ink">{{ tour.name }}</p>
-                                    <p class="mt-1 text-xs leading-snug text-ink/60">{{ tour.desc }}</p>
-                                    <p class="mt-2 text-sm font-bold text-rust">{{ usdShort(PRICE) }} <span class="text-xs font-normal text-ink/50">/ person</span></p>
+                                    <p class="mt-1 line-clamp-2 text-xs leading-snug text-ink/60">{{ tour.description }}</p>
+                                    <p class="mt-2 text-sm font-bold text-rust">{{ usdShort(tour.price_adult_usd) }} <span class="text-xs font-normal text-ink/50">/ người lớn</span></p>
                                 </div>
                             </button>
+                            <p v-if="!loadingTours && !tours.length" class="col-span-full py-6 text-center text-sm text-ink/50">Chưa có tour nào.</p>
                         </div>
 
                         <p class="mt-4 flex items-center gap-2 rounded-lg bg-mustard/15 px-4 py-2.5 text-sm text-ink/80">
@@ -386,16 +410,19 @@ async function confirm() {
                                     Chưa chọn tour nào.
                                 </div>
 
-                                <div v-for="tour in selectedTours" :key="tour.id" class="mt-3 flex gap-3 border-b border-line pb-3">
-                                    <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg text-2xl" :style="{ background: tour.bg }">{{ tour.emoji }}</div>
+                                <div v-for="(tour, i) in selectedTours" :key="tour.id" class="mt-3 flex gap-3 border-b border-line pb-3">
+                                    <div class="h-14 w-14 shrink-0 overflow-hidden rounded-lg">
+                                        <img v-if="tour.image_url" :src="tour.image_url" :alt="tour.name" class="h-full w-full object-cover" />
+                                        <div v-else class="flex h-full w-full items-center justify-center text-2xl" :style="{ background: placeholder(i).bg }">{{ placeholder(i).emoji }}</div>
+                                    </div>
                                     <div class="flex-1">
                                         <div class="flex items-start justify-between">
                                             <p class="text-sm font-bold text-ink">{{ tour.name }}</p>
                                             <button type="button" class="flex h-5 w-5 items-center justify-center rounded-full bg-rust text-xs text-white transition hover:bg-rust-soft" @click="removeTour(tour.id)">✕</button>
                                         </div>
-                                        <p class="text-xs text-ink/60">{{ usdShort(PRICE) }} × {{ adults }} adults</p>
-                                        <p v-if="children" class="text-xs text-ink/60">{{ usdShort(PRICE) }} × {{ children }} child{{ children !== 1 ? 'ren' : '' }}</p>
-                                        <p class="mt-0.5 text-sm font-bold text-rust">{{ usdShort(perTourBase) }}</p>
+                                        <p class="text-xs text-ink/60">{{ usdShort(tour.price_adult_usd) }} × {{ adults }} người lớn</p>
+                                        <p v-if="children" class="text-xs text-ink/60">{{ usdShort(tour.price_child_usd) }} × {{ children }} trẻ em</p>
+                                        <p class="mt-0.5 text-sm font-bold text-rust">{{ usdShort(perTour(tour)) }}</p>
                                     </div>
                                 </div>
 
@@ -417,10 +444,10 @@ async function confirm() {
                                             </thead>
                                             <tbody>
                                                 <tr v-for="tour in selectedTours" :key="tour.id" class="border-t border-line">
-                                                    <td class="p-2 text-ink">{{ tour.name }}<br /><span class="text-[10px] text-ink/50">({{ guests }} guests)</span></td>
-                                                    <td class="p-2 text-right text-ink/50 line-through">{{ usdShort(perTourBase) }}</td>
+                                                    <td class="p-2 text-ink">{{ tour.name }}<br /><span class="text-[10px] text-ink/50">({{ guests }} khách)</span></td>
+                                                    <td class="p-2 text-right text-ink/50 line-through">{{ usdShort(perTour(tour)) }}</td>
                                                     <td class="p-2 text-right font-semibold text-teal">{{ Math.round(discountRate * 100) }}%</td>
-                                                    <td class="p-2 text-right font-bold text-ink">{{ usd(perTourPay) }}</td>
+                                                    <td class="p-2 text-right font-bold text-ink">{{ usd(perTourPay(tour)) }}</td>
                                                 </tr>
                                             </tbody>
                                         </table>

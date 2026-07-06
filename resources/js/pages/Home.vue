@@ -135,10 +135,10 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
                         v-for="(tour, i) in popular"
                         :key="tour.id"
                         :to="`/tours/${tour.slug}`"
-                        class="group block overflow-hidden rounded-2xl border border-line bg-cream-soft shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                        class="group block overflow-hidden rounded-2xl border border-line bg-[#fbeed9] shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
                     >
-                        <div class="aspect-square overflow-hidden">
-                            <img v-if="tour.image_url" :src="tour.image_url" :alt="tour.name" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                        <div class="aspect-square overflow-hidden p-2">
+                            <img v-if="tour.image_url" :src="tour.image_url" :alt="tour.name" class="h-full w-full object-cover transition duration-500 group-hover:scale-105 rounded-t-xl" />
                             <div v-else class="flex h-full items-center justify-center" :style="{ background: PALETTE[i % 4].bg }">
                                 <span class="transition duration-500 group-hover:scale-110" style="font-size:76px">{{ PALETTE[i % 4].emoji }}</span>
                             </div>
@@ -165,7 +165,7 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
         </section>
 
         <!-- ============ CTA BANNER ============ -->
-        <section class="py-8">
+        <section class="py-0">
             <RouterLink to="/tours" class="block overflow-hidden ">
                 <picture>
                     <source media="(max-width: 767px)" srcset="/images/home/letgo-mobile.webp" />
@@ -179,10 +179,10 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
         </section>
 
         <!-- ============ MOMENTS ============ -->
-        <section id="moments" class="py-10">
+        <section id="moments" class="pt-4 -mb-6 bg-[#f9e8cd]">
             <div class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-3 sm:gap-3">
                 <!-- Label -->
-                <div class="shrink-0 pr-1 sm:pr-3">
+                <div class="shrink-0 sm:pr-3 p-5 ml-4 mr-10">
                     <h2 class="font-script text-4xl leading-none text-rust sm:text-5xl">Moments</h2>
                     <p class="mt-1 font-display text-[11px] font-bold uppercase leading-tight tracking-[0.25em] text-ink/60">
                         From our<br />journeys
@@ -193,7 +193,7 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
                 <div
                     v-for="(src, i) in moments"
                     :key="i"
-                    class="-ml-3 shrink-0 rounded-sm bg-white p-1.5 pb-4 shadow-lg ring-1 ring-black/5 transition duration-300 first:ml-0 hover:z-20 hover:scale-105 hover:rotate-0"
+                    class="-ml-3 shrink-0 rounded-sm bg-white p-1.5 pb-2 shadow-lg ring-1 ring-black/5 transition duration-300 first:ml-0 hover:z-20 hover:scale-105 hover:rotate-0"
                     :style="{ transform: `rotate(${rotations[i]}deg)`, zIndex: 10 - i }"
                 >
                     <img
