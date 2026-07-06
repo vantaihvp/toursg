@@ -74,7 +74,7 @@ const nav = [
 
                     <RouterLink
                         to="/booking"
-                        class="rounded-md bg-rust px-4 py-2.5 text-xs font-bold tracking-wide text-cream-soft shadow-sm transition hover:bg-rust-soft"
+                        class="hidden rounded-md bg-rust px-4 py-2.5 text-xs font-bold tracking-wide text-cream-soft shadow-sm transition hover:bg-rust-soft sm:inline-block"
                     >
                         BOOK A TOUR
                     </RouterLink>
