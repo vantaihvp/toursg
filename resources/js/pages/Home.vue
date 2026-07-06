@@ -135,15 +135,15 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
                         v-for="(tour, i) in popular"
                         :key="tour.id"
                         :to="`/tours/${tour.slug}`"
-                        class="group block overflow-hidden rounded-2xl border border-line bg-[#fbeed9] shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                        class="group flex overflow-hidden rounded-2xl border border-line bg-[#fbeed9] shadow-sm transition hover:-translate-y-1 hover:shadow-lg sm:block"
                     >
-                        <div class="aspect-square overflow-hidden p-2">
-                            <img v-if="tour.image_url" :src="tour.image_url" :alt="tour.name" class="h-full w-full object-cover transition duration-500 group-hover:scale-105 rounded-t-xl" />
-                            <div v-else class="flex h-full items-center justify-center" :style="{ background: PALETTE[i % 4].bg }">
-                                <span class="transition duration-500 group-hover:scale-110" style="font-size:76px">{{ PALETTE[i % 4].emoji }}</span>
+                        <div class="aspect-square w-32 shrink-0 overflow-hidden p-2 sm:w-auto">
+                            <img v-if="tour.image_url" :src="tour.image_url" :alt="tour.name" class="h-full w-full rounded-xl object-cover transition duration-500 group-hover:scale-105" />
+                            <div v-else class="flex h-full items-center justify-center rounded-xl" :style="{ background: PALETTE[i % 4].bg }">
+                                <span class="transition duration-500 group-hover:scale-110 text-5xl sm:text-7xl">{{ PALETTE[i % 4].emoji }}</span>
                             </div>
                         </div>
-                        <div class="p-5 text-center">
+                        <div class="flex flex-1 flex-col justify-center p-4 text-left sm:block sm:p-5 sm:text-center">
                             <h3 class="font-display text-lg font-bold uppercase tracking-wide" :class="`text-${PALETTE[i % 4].color}`">
                                 {{ tour.name }}
                             </h3>
