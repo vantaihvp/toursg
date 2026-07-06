@@ -78,38 +78,38 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
         <!-- ============ FEATURES ============ -->
         <section class="features relative py-4 px-4">
             <div class="grid grid-cols-8 gap-4">
-                <div class="col-span-7 col-start-2">
-                    <div class="rounded-3xl border border-line bg-paper-grain px-4 py-8 shadow-sm sm:px-8">
-                <div class="grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+                <div class="col-span-8 lg:col-span-7 lg:col-start-2">
+                    <div class="rounded-3xl border border-line bg-paper-grain px-2 py-8 shadow-sm sm:px-8">
+                <div class="grid grid-cols-5 gap-x-1 gap-y-8">
                     <!-- Vintage rides -->
-                    <div class="flex flex-col items-center px-3 text-center lg:border-r lg:border-dashed lg:border-line">
-                        <img src="/images/home/icon1.webp" alt="Vintage Rides" class=" w-30 object-contain" />
-                        <h3 class="mt-3 font-display text-sm font-bold uppercase tracking-wide text-ink">Vintage Rides</h3>
-                        <p class="mt-1 text-xs text-ink/60">Classic cars, timeless vibes</p>
+                    <div class="flex flex-col items-center px-1 text-center sm:px-3 lg:border-r lg:border-dashed lg:border-line">
+                        <img src="/images/home/icon1.webp" alt="Vintage Rides" class="w-12 object-contain sm:w-20 lg:w-30" />
+                        <h3 class="mt-3 font-display text-[11px] font-bold uppercase leading-tight tracking-wide text-ink sm:text-sm">Vintage Rides</h3>
+                        <p class="mt-1 text-[10px] leading-tight text-ink/60 sm:text-xs">Classic cars, timeless vibes</p>
                     </div>
                     <!-- Local flavors -->
-                    <div class="flex flex-col items-center px-3 text-center lg:border-r lg:border-dashed lg:border-line">
-                        <img src="/images/home/icon2.webp" alt="Local Flavors" class=" w-30 object-contain" />
-                        <h3 class="mt-3 font-display text-sm font-bold uppercase tracking-wide text-ink">Local Flavors</h3>
-                        <p class="mt-1 text-xs text-ink/60">Authentic tastes, local favorites</p>
+                    <div class="flex flex-col items-center px-1 text-center sm:px-3 lg:border-r lg:border-dashed lg:border-line">
+                        <img src="/images/home/icon2.webp" alt="Local Flavors" class="w-12 object-contain sm:w-20 lg:w-30" />
+                        <h3 class="mt-3 font-display text-[11px] font-bold uppercase leading-tight tracking-wide text-ink sm:text-sm">Local Flavors</h3>
+                        <p class="mt-1 text-[10px] leading-tight text-ink/60 sm:text-xs">Authentic tastes, local favorites</p>
                     </div>
                     <!-- Hidden gems -->
-                    <div class="flex flex-col items-center px-3 text-center lg:border-r lg:border-dashed lg:border-line">
-                        <img src="/images/home/icon3.webp" alt="Hidden Gems" class=" w-30 object-contain" />
-                        <h3 class="mt-3 font-display text-sm font-bold uppercase tracking-wide text-ink">Hidden Gems</h3>
-                        <p class="mt-1 text-xs text-ink/60">Explore offbeat and unique spots</p>
+                    <div class="flex flex-col items-center px-1 text-center sm:px-3 lg:border-r lg:border-dashed lg:border-line">
+                        <img src="/images/home/icon3.webp" alt="Hidden Gems" class="w-12 object-contain sm:w-20 lg:w-30" />
+                        <h3 class="mt-3 font-display text-[11px] font-bold uppercase leading-tight tracking-wide text-ink sm:text-sm">Hidden Gems</h3>
+                        <p class="mt-1 text-[10px] leading-tight text-ink/60 sm:text-xs">Explore offbeat and unique spots</p>
                     </div>
                     <!-- Local stories -->
-                    <div class="flex flex-col items-center px-3 text-center lg:border-r lg:border-dashed lg:border-line">
-                        <img src="/images/home/icon4.webp" alt="Local Stories" class=" w-30 object-contain" />
-                        <h3 class="mt-3 font-display text-sm font-bold uppercase tracking-wide text-ink">Local Stories</h3>
-                        <p class="mt-1 text-xs text-ink/60">Fun, friendly &amp; knowledgeable guides</p>
+                    <div class="flex flex-col items-center px-1 text-center sm:px-3 lg:border-r lg:border-dashed lg:border-line">
+                        <img src="/images/home/icon4.webp" alt="Local Stories" class="w-12 object-contain sm:w-20 lg:w-30" />
+                        <h3 class="mt-3 font-display text-[11px] font-bold uppercase leading-tight tracking-wide text-ink sm:text-sm">Local Stories</h3>
+                        <p class="mt-1 text-[10px] leading-tight text-ink/60 sm:text-xs">Fun, friendly &amp; knowledgeable guides</p>
                     </div>
                     <!-- Made with love -->
-                    <div class="flex flex-col items-center px-3 text-center">
-                        <img src="/images/home/icon5.webp" alt="Made with Love" class=" w-30 object-contain" />
-                        <h3 class="mt-3 font-display text-sm font-bold uppercase tracking-wide text-ink">Made with Love</h3>
-                        <p class="mt-1 text-xs text-ink/60">Proudly LGBTQ+ owned &amp; operated</p>
+                    <div class="flex flex-col items-center px-1 text-center sm:px-3">
+                        <img src="/images/home/icon5.webp" alt="Made with Love" class="w-12 object-contain sm:w-20 lg:w-30" />
+                        <h3 class="mt-3 font-display text-[11px] font-bold uppercase leading-tight tracking-wide text-ink sm:text-sm">Made with Love</h3>
+                        <p class="mt-1 text-[10px] leading-tight text-ink/60 sm:text-xs">Proudly LGBTQ+ owned &amp; operated</p>
                     </div>
                 </div>
             </div>
