@@ -85,31 +85,31 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
                     <div class="flex flex-col items-center px-1 text-center sm:px-3 lg:border-r lg:border-dashed lg:border-line">
                         <img src="/images/home/icon1.webp" alt="Vintage Rides" class="w-12 object-contain sm:w-20 lg:w-30" />
                         <h3 class="mt-3 font-display text-[11px] font-bold uppercase leading-tight tracking-wide text-ink sm:text-sm">Vintage Rides</h3>
-                        <p class="mt-1 text-[10px] leading-tight text-ink/60 sm:text-xs">Classic cars, timeless vibes</p>
+                        <p class="mt-1 hidden text-[10px] leading-tight text-ink/60 sm:block sm:text-xs">Classic cars, timeless vibes</p>
                     </div>
                     <!-- Local flavors -->
                     <div class="flex flex-col items-center px-1 text-center sm:px-3 lg:border-r lg:border-dashed lg:border-line">
                         <img src="/images/home/icon2.webp" alt="Local Flavors" class="w-12 object-contain sm:w-20 lg:w-30" />
                         <h3 class="mt-3 font-display text-[11px] font-bold uppercase leading-tight tracking-wide text-ink sm:text-sm">Local Flavors</h3>
-                        <p class="mt-1 text-[10px] leading-tight text-ink/60 sm:text-xs">Authentic tastes, local favorites</p>
+                        <p class="mt-1 hidden text-[10px] leading-tight text-ink/60 sm:block sm:text-xs">Authentic tastes, local favorites</p>
                     </div>
                     <!-- Hidden gems -->
                     <div class="flex flex-col items-center px-1 text-center sm:px-3 lg:border-r lg:border-dashed lg:border-line">
                         <img src="/images/home/icon3.webp" alt="Hidden Gems" class="w-12 object-contain sm:w-20 lg:w-30" />
                         <h3 class="mt-3 font-display text-[11px] font-bold uppercase leading-tight tracking-wide text-ink sm:text-sm">Hidden Gems</h3>
-                        <p class="mt-1 text-[10px] leading-tight text-ink/60 sm:text-xs">Explore offbeat and unique spots</p>
+                        <p class="mt-1 hidden text-[10px] leading-tight text-ink/60 sm:block sm:text-xs">Explore offbeat and unique spots</p>
                     </div>
                     <!-- Local stories -->
                     <div class="flex flex-col items-center px-1 text-center sm:px-3 lg:border-r lg:border-dashed lg:border-line">
                         <img src="/images/home/icon4.webp" alt="Local Stories" class="w-12 object-contain sm:w-20 lg:w-30" />
                         <h3 class="mt-3 font-display text-[11px] font-bold uppercase leading-tight tracking-wide text-ink sm:text-sm">Local Stories</h3>
-                        <p class="mt-1 text-[10px] leading-tight text-ink/60 sm:text-xs">Fun, friendly &amp; knowledgeable guides</p>
+                        <p class="mt-1 hidden text-[10px] leading-tight text-ink/60 sm:block sm:text-xs">Fun, friendly &amp; knowledgeable guides</p>
                     </div>
                     <!-- Made with love -->
                     <div class="flex flex-col items-center px-1 text-center sm:px-3">
                         <img src="/images/home/icon5.webp" alt="Made with Love" class="w-12 object-contain sm:w-20 lg:w-30" />
                         <h3 class="mt-3 font-display text-[11px] font-bold uppercase leading-tight tracking-wide text-ink sm:text-sm">Made with Love</h3>
-                        <p class="mt-1 text-[10px] leading-tight text-ink/60 sm:text-xs">Proudly LGBTQ+ owned &amp; operated</p>
+                        <p class="mt-1 hidden text-[10px] leading-tight text-ink/60 sm:block sm:text-xs">Proudly LGBTQ+ owned &amp; operated</p>
                     </div>
                 </div>
             </div>
