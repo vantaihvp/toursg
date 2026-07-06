@@ -32,38 +32,31 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
 <template>
     <div>
         <!-- ============ HERO ============ -->
-        <section class="pb-6 pt-2">
+        <section class="pb-6 pt-2 -mt-[95px]">
             <div class="grid items-center gap-8 lg:grid-cols-12">
                 <!-- Left copy -->
-                <div class="relative lg:col-span-4">
-                    <p class="font-script text-3xl text-teal sm:text-4xl">
-                        <span class="mr-2 text-mustard">✦</span>Explore
-                    </p>
-                    <h1 class="font-display text-7xl font-black leading-none tracking-tight text-rust sm:text-8xl">
-                        SAIGON
-                    </h1>
-                    <p class="mt-1 font-display text-2xl font-bold tracking-[0.15em] text-teal-ink sm:text-3xl">
-                        THE RETRO WAY
-                    </p>
-                    <div class="mt-2 flex items-center gap-2 text-mustard">
-                        <span class="h-px w-10 bg-mustard"></span>★<span class="h-px w-10 bg-mustard"></span>
+                <div class="relative lg:col-span-4 pl-4">
+                    
+                    <div>
+                        <img class="" style="margin: auto; width: 320px;" src="/images/home/explore.webp" alt="">
+                        <div style="text-align: center;
+                            font-size: 22px;
+                            color: #000;
+                            line-height: normal;
+                            margin-top: 16px;"><p>Timeless rides.</p><p>Unforgettable memories.</p></div>
                     </div>
 
-                    <p class="mt-5 text-lg leading-relaxed text-ink/80">
-                        Timeless rides.<br />Unforgettable memories.
-                    </p>
-
-                    <div class="mt-7 flex flex-wrap items-center gap-4">
+                    <div class="mt-7 flex flex-wrap items-center gap-4 justify-items-center">
                         <RouterLink
                             to="/booking"
-                            class="inline-flex items-center gap-2 rounded-md bg-teal px-6 py-3 text-sm font-bold tracking-wide text-cream-soft shadow-md transition hover:bg-teal-ink"
+                            class="inline-flex items-center gap-2 rounded-md bg-teal px-3 py-2 text-sm font-bold tracking-wide text-cream-soft shadow-md transition hover:bg-teal-ink"
                         >
                             BOOK A TOUR
                             <span class="text-lg">→</span>
                         </RouterLink>
                         <a
                             href="#site-footer"
-                            class="inline-flex items-center gap-2 rounded-md border-2 border-rust px-6 py-2.5 text-sm font-bold tracking-wide text-rust transition hover:bg-rust hover:text-cream-soft"
+                            class="inline-flex items-center gap-2 rounded-md border-2 border-rust px-3 py-2.5 text-sm font-bold tracking-wide text-rust transition hover:bg-rust hover:text-cream-soft"
                         >
                             OUR STORY
                             <span class="flex h-5 w-5 items-center justify-center rounded-full border-2 border-current text-[10px]">▶</span>
@@ -83,8 +76,16 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
         </section>
 
         <!-- ============ FEATURES ============ -->
-        <section class="py-8">
-            <div class="rounded-3xl border border-line bg-cream-soft/80 px-4 py-8 shadow-sm sm:px-8">
+        <section class="relative py-8 px-4">
+            <!-- Con tem trang trí (bên trái, đè mép thẻ) -->
+            <img
+                src="/images/home/tem-features.webp"
+                alt=""
+                class="pointer-events-none absolute left-2 top-1/2 z-10 hidden w-36 -translate-y-1/2 -rotate-6 drop-shadow-md lg:block xl:w-44"
+            />
+            <div class="grid grid-cols-6 gap-4">
+                <div class="col-span-5 col-start-2">
+                    <div class="rounded-3xl border border-line bg-cream-soft/80 px-4 py-8 shadow-sm sm:px-8">
                 <div class="grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
                     <!-- Vintage rides -->
                     <div class="flex flex-col items-center px-3 text-center lg:border-r lg:border-dashed lg:border-line">
@@ -118,10 +119,13 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
                     </div>
                 </div>
             </div>
+                </div>
+            </div>
+            
         </section>
 
         <!-- ============ POPULAR TOURS ============ -->
-        <section id="popular" class="py-10">
+        <section id="popular" class="py-10 px-4">
             <div class="mb-8 flex items-center justify-center gap-3">
                 <span class="text-mustard">〰️</span>
                 <h2 class="font-script text-4xl text-teal sm:text-5xl">Our Popular Tours</h2>
@@ -159,11 +163,11 @@ const rotations = [-4, 3, -3, 4, -2, 3]; // độ nghiêng kiểu ảnh dán
                 <p v-else class="col-span-full py-10 text-center text-ink/60">Chưa có tour nào.</p>
             </div>
 
-            <div v-if="popular.length" class="mt-8 text-center">
+            <!-- <div v-if="popular.length" class="mt-8 text-center">
                 <RouterLink to="/tours" class="inline-flex items-center gap-2 rounded-md border-2 border-teal px-6 py-2.5 text-sm font-bold tracking-wide text-teal-ink transition hover:bg-teal hover:text-cream-soft">
                     XEM TẤT CẢ TOUR <span>→</span>
                 </RouterLink>
-            </div>
+            </div> -->
         </section>
 
         <!-- ============ CTA BANNER ============ -->

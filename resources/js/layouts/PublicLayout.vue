@@ -26,6 +26,17 @@ const nav = [
       <div class="mx-auto min-h-screen w-full max-w-6xl bg-paper-grain shadow-sm">
         <!-- Header -->
         <header class="relative z-20">
+            <div style="
+                position: absolute;
+                z-index: -1;
+                width: 470px;
+            "><img src="/images/home/bgtop.webp"></div>
+            <div style="
+                position: absolute;
+                z-index: -1;
+                width: 83px;
+                top: 140px;
+            "><img src="/images/home/bgtop2.webp" style="width: 83px;"></div>
             <div class="flex items-center justify-between gap-4 px-4 py-4 sm:px-6">
                 <BrandBadge />
 
@@ -92,7 +103,7 @@ const nav = [
             </div>
         </header>
 
-        <main class="px-4 sm:px-6">
+        <main class="">
             <RouterView />
         </main>
 

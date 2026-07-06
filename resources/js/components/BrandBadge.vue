@@ -12,7 +12,7 @@ defineProps({
             src="/images/home/logo.webp"
             alt="The Retro Paths — Saigon Vintage Tours"
             class="w-auto object-contain"
-            :class="compact ? 'h-14' : 'h-20'"
+            :class="compact ? 'h-14' : 'h-50'"
         />
     </RouterLink>
 </template>
