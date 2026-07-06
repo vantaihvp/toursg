@@ -138,36 +138,11 @@ async function confirm() {
     <div class="px-4">
         <!-- ============ BOOKING HERO ============ -->
         <section class="pb-4 pt-2">
-            <div class="grid items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
-                <div class="flex items-end justify-center gap-2 lg:justify-start">
-                    <span style="font-size:96px" class="drop-shadow-lg">🚐</span>
-                    <span class="mb-2 text-4xl">🧳</span>
-                </div>
-
-                <div class="text-center">
-                    <p class="font-display text-4xl font-black tracking-wide text-teal-ink sm:text-5xl">
-                        <span class="text-mustard">›</span> BOOK YOUR <span class="text-mustard">‹</span>
-                    </p>
-                    <p class="-mt-1 font-script text-5xl text-rust sm:text-6xl">Saigon Adventure</p>
-                    <p class="mt-2 font-display text-sm font-bold tracking-[0.15em] text-teal-ink">
-                        VINTAGE RIDES. TIMELESS MEMORIES.
-                    </p>
-                    <div class="mt-1 flex items-center justify-center gap-2 text-mustard"><span class="h-px w-8 bg-mustard"></span>★<span class="h-px w-8 bg-mustard"></span></div>
-                </div>
-
-                <div class="relative mx-auto hidden w-full max-w-xs lg:block">
-                    <div class="rotate-[1.5deg] rounded-sm bg-white p-2.5 shadow-xl ring-1 ring-black/5">
-                        <div class="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-sm" style="background:linear-gradient(180deg,#a9d2dc,#e6d6b2 55%,#d3bd93)">
-                            <span style="font-size:84px">🚙</span>
-                        </div>
-                    </div>
-                    <div class="absolute -left-3 -top-3 flex h-16 w-16 rotate-[-8deg] flex-col items-center justify-center rounded-full border-2 border-dashed border-teal/40 bg-cream-soft/90 text-center shadow">
-                        <span class="text-[7px] font-bold tracking-wider text-teal-ink">SAIGON</span>
-                        <span class="text-lg">📮</span>
-                        <span class="text-[6px] tracking-wider text-ink/60">VIETNAM</span>
-                    </div>
-                </div>
-            </div>
+            <img
+                src="/images/tours/book-your-saigon-adventure.webp"
+                alt="Book your Saigon Adventure"
+                class="mx-auto h-auto w-full"
+            />
         </section>
 
         <!-- ============ SUCCESS ============ -->
