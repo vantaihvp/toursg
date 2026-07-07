@@ -1,13 +1,9 @@
 <script setup>
 import { ref } from 'vue';
 import { RouterLink, RouterView } from 'vue-router';
-import { storeToRefs } from 'pinia';
-import { useAuthStore } from '../stores/auth';
 import BrandBadge from '../components/BrandBadge.vue';
 import ToastHost from '../components/ToastHost.vue';
 
-const auth = useAuthStore();
-const { canManageContent } = storeToRefs(auth);
 const mobileOpen = ref(false);
 
 const nav = [
@@ -63,14 +59,6 @@ const nav = [
                             <svg viewBox="0 0 24 24" fill="none" stroke="#0a3d2e" stroke-width="1.5" class="h-4.5 w-4.5"><circle cx="8.6" cy="12.4" r="3"/><circle cx="15.4" cy="12.4" r="3"/><circle cx="8.6" cy="12.4" r="1" fill="#0a3d2e" stroke="none"/><circle cx="15.4" cy="12.4" r="1" fill="#0a3d2e" stroke="none"/><path d="M6 8.8c3.4-1.8 8.6-1.8 12 0"/></svg>
                         </a>
                     </div>
-
-                    <RouterLink
-                        v-if="canManageContent"
-                        to="/admin"
-                        class="hidden rounded-md border border-teal/40 px-3 py-2 text-xs font-bold tracking-wide text-teal-ink transition hover:bg-teal/10 sm:inline-block"
-                    >
-                        CMS
-                    </RouterLink>
 
                     <RouterLink
                         to="/booking"
