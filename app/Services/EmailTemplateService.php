@@ -16,85 +16,104 @@ class EmailTemplateService
         private readonly SettingsService $settings,
     ) {}
 
+    /**
+     * Shared <head>: without the viewport tag phones render the desktop width.
+     * The layouts are fluid on their own; the media query only refines them, as
+     * some mail apps strip <style>.
+     */
+    private const HEAD_HTML = <<<'HTML'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+  <style>
+    @media only screen and (max-width: 600px) {
+      .rp-outer { padding: 12px 8px !important; }
+      .rp-px { padding-left: 18px !important; padding-right: 18px !important; }
+      .rp-title { font-size: 24px !important; }
+      .rp-stack { display: block !important; width: 100% !important; box-sizing: border-box !important; border-right: 0 !important; }
+      .rp-stack-next { padding-top: 0 !important; }
+      .rp-gap { display: block !important; width: 100% !important; height: 10px !important; line-height: 10px !important; font-size: 0 !important; }
+    }
+  </style>
+</head>
+
+HTML;
+
     /** Subject shared by every booking email (admin-editable per email in the CMS). */
     public const DEFAULT_SUBJECT = '[The Retro Paths] TOUR BOOKING INFORMATION #{{reference}}';
 
-    public const DEFAULT_CONFIRM_HTML = <<<'HTML'
-<!DOCTYPE html>
-<html lang="en">
+    public const DEFAULT_CONFIRM_HTML = self::HEAD_HTML.<<<'HTML'
 <body style="margin:0;padding:0;background:#e8e3d8;font-family:Arial,Helvetica,sans-serif;color:#47392a;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8e3d8;padding:24px 12px;">
-    <tr><td align="center">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8e3d8;">
+    <tr><td class="rp-outer" align="center" style="padding:24px 12px;">
       <!-- Postcard -->
       <table role="presentation" width="620" cellpadding="0" cellspacing="0" style="max-width:620px;width:100%;background:#fdf0da;border:1px solid #e2d2ab;border-radius:18px;overflow:hidden;">
 
-        <!-- Header: logo left, greeting centered -->
-        <tr><td style="padding:24px 26px 20px;border-bottom:2px dashed #e2d2ab;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-            <td width="120" style="width:120px;vertical-align:middle;"><a href="{{app_url}}"><img src="{{logo_url}}" alt="{{app_name}}" width="110" style="width:110px;max-width:110px;height:auto;border:0;display:block;"></a></td>
-            <td style="text-align:center;vertical-align:middle;">
-              <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:19px;color:#3a8b81;">Thank you for booking with</p>
-              <p style="margin:2px 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;color:#c34a24;line-height:1.05;">{{app_name}}!</p>
-              <p style="margin:0;font-size:13px;line-height:1.5;color:#6f6152;">We're excited to have you on this timeless journey through the heart of Saigon.</p>
-            </td>
-            <td width="120" style="width:120px;">&nbsp;</td>
-          </tr></table>
+        <!-- Header: logo on top, greeting centered -->
+        <tr><td class="rp-px" align="center" style="padding:24px 30px 20px;border-bottom:2px dashed #e2d2ab;text-align:center;">
+          <a href="{{app_url}}"><img src="{{logo_url}}" alt="{{app_name}}" width="120" style="width:120px;max-width:120px;height:auto;border:0;display:block;margin:0 auto 12px;"></a>
+          <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:19px;color:#3a8b81;">Thank you for booking with</p>
+          <p class="rp-title" style="margin:2px 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;color:#c34a24;line-height:1.1;">{{app_name}}!</p>
+          <p style="margin:0;font-size:13px;line-height:1.5;color:#6f6152;">We're excited to have you on this timeless journey through the heart of Saigon.</p>
         </td></tr>
 
         <!-- Reference banner -->
-        <tr><td style="background:#eaf3f1;padding:12px 30px;text-align:center;">
+        <tr><td class="rp-px" style="background:#eaf3f1;padding:12px 30px;text-align:center;">
           <span style="font-size:14px;color:#6f6152;">Booking reference</span>
-          <span style="margin-left:8px;font-family:Georgia,serif;font-size:18px;font-weight:bold;letter-spacing:2px;color:#c34a24;">{{reference}}</span>
-          <span style="color:#c9b98f;">&nbsp;·&nbsp;</span>
-          <span style="font-size:12px;color:#8a7c6a;">Received {{created_at}}</span>
+          <span style="margin-left:8px;font-family:Georgia,serif;font-size:18px;font-weight:bold;letter-spacing:2px;color:#c34a24;white-space:nowrap;">{{reference}}</span>
+          <div style="margin-top:4px;font-size:12px;color:#8a7c6a;">Received {{created_at}}</div>
         </td></tr>
 
         <!-- ===== 1. Guest information ===== -->
-        <tr><td style="padding:22px 30px 4px;">
+        <tr><td class="rp-px" style="padding:22px 30px 4px;">
           <div style="padding:0 0 8px;border-bottom:2px solid #efe1c2;">
             <span style="display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;background:#3a8b81;color:#ffffff;border-radius:6px;font-weight:bold;font-size:13px;">1</span>
             <span style="margin-left:8px;font-family:Georgia,serif;font-size:15px;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;color:#1e5b53;">Guest Information</span>
           </div>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;margin-top:10px;">
-            <tr><td style="padding:5px 0;color:#8a7c6a;">👤 Full Name</td><td align="right" style="padding:5px 0;font-weight:bold;color:#47392a;">{{customer_name}}</td></tr>
-            <tr><td style="padding:5px 0;color:#8a7c6a;">✉️ Email</td><td align="right" style="padding:5px 0;font-weight:bold;color:#47392a;">{{customer_email}}</td></tr>
-            <tr><td style="padding:5px 0;color:#8a7c6a;">📞 Phone</td><td align="right" style="padding:5px 0;font-weight:bold;color:#47392a;">{{phone}}</td></tr>
-            <tr><td style="padding:5px 0;color:#8a7c6a;">🌐 Nationality</td><td align="right" style="padding:5px 0;font-weight:bold;color:#47392a;">{{nationality}}</td></tr>
-            <tr><td style="padding:5px 0;color:#8a7c6a;vertical-align:top;">🏨 Hotel</td><td align="right" style="padding:5px 0;font-weight:bold;color:#47392a;">{{hotel}}</td></tr>
+            <tr><td style="padding:5px 0;color:#8a7c6a;vertical-align:baseline;white-space:nowrap;">👤 Full Name</td><td align="right" style="padding:5px 0 5px 12px;vertical-align:baseline;word-break:break-word;font-weight:bold;color:#47392a;">{{customer_name}}</td></tr>
+            <tr><td style="padding:5px 0;color:#8a7c6a;vertical-align:baseline;white-space:nowrap;">✉️ Email</td><td align="right" style="padding:5px 0 5px 12px;vertical-align:baseline;word-break:break-word;font-weight:bold;color:#47392a;">{{customer_email}}</td></tr>
+            <tr><td style="padding:5px 0;color:#8a7c6a;vertical-align:baseline;white-space:nowrap;">📞 Phone</td><td align="right" style="padding:5px 0 5px 12px;vertical-align:baseline;word-break:break-word;font-weight:bold;color:#47392a;">{{phone}}</td></tr>
+            <tr><td style="padding:5px 0;color:#8a7c6a;vertical-align:baseline;white-space:nowrap;">🌐 Nationality</td><td align="right" style="padding:5px 0 5px 12px;vertical-align:baseline;word-break:break-word;font-weight:bold;color:#47392a;">{{nationality}}</td></tr>
+            <tr><td style="padding:5px 0;color:#8a7c6a;vertical-align:baseline;white-space:nowrap;">🏨 Hotel</td><td align="right" style="padding:5px 0 5px 12px;vertical-align:baseline;word-break:break-word;font-weight:bold;color:#47392a;">{{hotel}}</td></tr>
           </table>
         </td></tr>
 
         <!-- ===== 2. Payment method ===== -->
-        <tr><td style="padding:16px 30px 4px;">
+        <tr><td class="rp-px" style="padding:16px 30px 4px;">
           <div style="padding:0 0 8px;border-bottom:2px solid #efe1c2;">
             <span style="display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;background:#3a8b81;color:#ffffff;border-radius:6px;font-weight:bold;font-size:13px;">2</span>
             <span style="margin-left:8px;font-family:Georgia,serif;font-size:15px;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;color:#1e5b53;">Payment Method</span>
           </div>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;margin-top:10px;">
-            <tr><td style="padding:5px 0;color:#8a7c6a;vertical-align:top;">💰 How to Pay</td><td align="right" style="padding:5px 0;font-weight:bold;color:#47392a;">{{pay_option}}</td></tr>
-            <tr><td style="padding:5px 0;color:#8a7c6a;">💳 Method</td><td align="right" style="padding:5px 0;font-weight:bold;color:#47392a;">{{payment_method}}</td></tr>
-            <tr><td style="padding:5px 0;color:#8a7c6a;">✅ Status</td><td align="right" style="padding:5px 0;font-weight:bold;color:#b45309;">{{payment_status}}</td></tr>
-            <tr><td style="padding:5px 0;color:#8a7c6a;">🧾 Reference</td><td align="right" style="padding:5px 0;font-weight:bold;color:#47392a;">{{reference}}</td></tr>
-            <tr><td style="padding:5px 0;color:#8a7c6a;">📆 Booked On</td><td align="right" style="padding:5px 0;font-weight:bold;color:#47392a;">{{created_at}}</td></tr>
+            <tr><td style="padding:5px 0;color:#8a7c6a;vertical-align:baseline;white-space:nowrap;">💰 How to Pay</td><td align="right" style="padding:5px 0 5px 12px;vertical-align:baseline;word-break:break-word;font-weight:bold;color:#47392a;">{{pay_option}}</td></tr>
+            <tr><td style="padding:5px 0;color:#8a7c6a;vertical-align:baseline;white-space:nowrap;">💳 Method</td><td align="right" style="padding:5px 0 5px 12px;vertical-align:baseline;word-break:break-word;font-weight:bold;color:#47392a;">{{payment_method}}</td></tr>
+            <tr><td style="padding:5px 0;color:#8a7c6a;vertical-align:baseline;white-space:nowrap;">✅ Status</td><td align="right" style="padding:5px 0 5px 12px;vertical-align:baseline;word-break:break-word;font-weight:bold;color:#b45309;">{{payment_status}}</td></tr>
+            <tr><td style="padding:5px 0;color:#8a7c6a;vertical-align:baseline;white-space:nowrap;">🧾 Reference</td><td align="right" style="padding:5px 0 5px 12px;vertical-align:baseline;word-break:break-word;font-weight:bold;color:#47392a;">{{reference}}</td></tr>
+            <tr><td style="padding:5px 0;color:#8a7c6a;vertical-align:baseline;white-space:nowrap;">📆 Booked On</td><td align="right" style="padding:5px 0 5px 12px;vertical-align:baseline;word-break:break-word;font-weight:bold;color:#47392a;">{{created_at}}</td></tr>
           </table>
           {{bank_details}}
         </td></tr>
 
         <!-- ===== 3. Booking details ===== -->
-        <tr><td style="padding:16px 30px 4px;">
+        <tr><td class="rp-px" style="padding:16px 30px 4px;">
           <div style="padding:0 0 8px;border-bottom:2px solid #efe1c2;">
             <span style="display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;background:#3a8b81;color:#ffffff;border-radius:6px;font-weight:bold;font-size:13px;">3</span>
             <span style="margin-left:8px;font-family:Georgia,serif;font-size:15px;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;color:#1e5b53;">Booking Details</span>
           </div>
           <div style="margin-top:12px;">{{booking_details}}</div>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;margin-top:6px;border-top:1px dashed #e2d2ab;">
-            <tr><td style="padding:8px 0 5px;color:#8a7c6a;">👥 Guests</td><td align="right" style="padding:8px 0 5px;font-weight:bold;color:#47392a;">{{guests_label}}</td></tr>
-            <tr><td style="padding:5px 0;color:#8a7c6a;vertical-align:top;">📝 Special Request</td><td align="right" style="padding:5px 0;font-weight:bold;color:#47392a;">{{notes}}</td></tr>
+            <tr><td style="padding:8px 0 5px;color:#8a7c6a;vertical-align:baseline;white-space:nowrap;">👥 Guests</td><td align="right" style="padding:8px 0 5px 12px;vertical-align:baseline;word-break:break-word;font-weight:bold;color:#47392a;">{{guests_label}}</td></tr>
+            <tr><td style="padding:5px 0;color:#8a7c6a;vertical-align:baseline;white-space:nowrap;">📝 Special Request</td><td align="right" style="padding:5px 0 5px 12px;vertical-align:baseline;word-break:break-word;font-weight:bold;color:#47392a;">{{notes}}</td></tr>
           </table>
         </td></tr>
 
         <!-- ===== 4. Price summary ===== -->
-        <tr><td style="padding:16px 30px 22px;">
+        <tr><td class="rp-px" style="padding:16px 30px 22px;">
           <div style="padding:0 0 8px;border-bottom:2px solid #efe1c2;">
             <span style="display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;background:#3a8b81;color:#ffffff;border-radius:6px;font-weight:bold;font-size:13px;">4</span>
             <span style="margin-left:8px;font-family:Georgia,serif;font-size:15px;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;color:#1e5b53;">Price Summary</span>
@@ -103,15 +122,14 @@ class EmailTemplateService
         </td></tr>
 
         <!-- Thank-you block -->
-        <tr><td style="padding:20px 30px 26px;text-align:center;border-top:2px dashed #e2d2ab;">
+        <tr><td class="rp-px" style="padding:20px 30px 26px;text-align:center;border-top:2px dashed #e2d2ab;">
           <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:18px;color:#3a8b81;">We can't wait to show you</p>
-          <p style="margin:2px 0 8px;font-family:Georgia,serif;font-size:24px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;color:#1e5b53;line-height:1.1;">The Retro Way of Saigon!</p>
+          <p style="margin:2px 0 8px;font-family:Georgia,serif;font-size:22px;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;color:#1e5b53;line-height:1.2;">The Retro Way of Saigon!</p>
           <p style="margin:0 0 12px;color:#d69a3a;font-size:14px;letter-spacing:4px;">— ★ —</p>
           <p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#6f6152;">We will try to reply and confirm your booking soonest. It can take up to 24 hours as we are sometimes busy on the street with other guests. Should you need an instant confirmation, please feel free to reach us at</p>
           <p style="margin:0;font-size:14px;color:#47392a;">
-            <a href="tel:{{contact_phone}}" style="color:#47392a;text-decoration:none;font-weight:bold;">📞 {{contact_phone}}</a>
-            &nbsp;&nbsp;&nbsp;
-            <a href="mailto:{{contact_email}}" style="color:#47392a;text-decoration:none;font-weight:bold;">✉️ {{contact_email}}</a>
+            <a href="tel:{{contact_phone}}" style="display:inline-block;margin:4px 10px;color:#47392a;text-decoration:none;font-weight:bold;">📞 {{contact_phone}}</a>
+            <a href="mailto:{{contact_email}}" style="display:inline-block;margin:4px 10px;color:#47392a;text-decoration:none;font-weight:bold;">✉️ {{contact_email}}</a>
           </p>
         </td></tr>
         <tr><td style="background:#f9e8cd;padding:14px 28px;text-align:center;font-size:12px;color:#8a7c6a;">
@@ -124,26 +142,24 @@ class EmailTemplateService
 </html>
 HTML;
 
-    public const DEFAULT_ADMIN_HTML = <<<'HTML'
-<!DOCTYPE html>
-<html lang="en">
+    public const DEFAULT_ADMIN_HTML = self::HEAD_HTML.<<<'HTML'
 <body style="margin:0;padding:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#334155;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:24px 12px;">
-    <tr><td align="center">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;">
+    <tr><td class="rp-outer" align="center" style="padding:24px 12px;">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e2e8f0;">
         <tr><td style="background:#4f46e5;padding:22px 28px;color:#ffffff;">
           <h1 style="margin:0;font-size:20px;">🔔 New booking received</h1>
         </td></tr>
-        <tr><td style="padding:26px 28px;">
+        <tr><td class="rp-px" style="padding:26px 28px;">
           <!-- Reference + total highlight -->
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;">
             <tr>
-              <td width="52%" style="background:#eef2ff;border-radius:10px;padding:14px 18px;">
+              <td class="rp-stack" width="52%" style="background:#eef2ff;border-radius:10px;padding:14px 18px;">
                 <p style="margin:0 0 3px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#6366f1;">Reference</p>
                 <p style="margin:0;font-size:20px;font-weight:bold;font-family:'Courier New',monospace;color:#4338ca;">{{reference}}</p>
               </td>
-              <td width="16">&nbsp;</td>
-              <td width="42%" style="background:#ecfdf5;border-radius:10px;padding:14px 18px;">
+              <td class="rp-gap" width="16">&nbsp;</td>
+              <td class="rp-stack" width="42%" style="background:#ecfdf5;border-radius:10px;padding:14px 18px;">
                 <p style="margin:0 0 3px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#059669;">Total</p>
                 <p style="margin:0;font-size:20px;font-weight:bold;color:#047857;">{{total}}</p>
               </td>
@@ -178,17 +194,15 @@ HTML;
 </html>
 HTML;
 
-    public const DEFAULT_CONFIRMED_HTML = <<<'HTML'
-<!DOCTYPE html>
-<html lang="en">
+    public const DEFAULT_CONFIRMED_HTML = self::HEAD_HTML.<<<'HTML'
 <body style="margin:0;padding:0;background:#e8e3d8;font-family:Arial,Helvetica,sans-serif;color:#47392a;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8e3d8;padding:24px 12px;">
-    <tr><td align="center">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8e3d8;">
+    <tr><td class="rp-outer" align="center" style="padding:24px 12px;">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fdf0da;border-radius:14px;overflow:hidden;">
         <tr><td style="background:#1f8a70;padding:24px 28px;text-align:center;">
           <img src="{{logo_url}}" alt="{{app_name}}" width="140" style="max-width:140px;height:auto;">
         </td></tr>
-        <tr><td style="padding:28px;">
+        <tr><td class="rp-px" style="padding:28px;">
           <h1 style="margin:0 0 8px;font-size:24px;color:#1f8a70;">Your booking is confirmed! ✅</h1>
           <p style="margin:0 0 22px;line-height:1.6;font-size:15px;">Great news <strong>{{customer_name}}</strong> — your reservation with <strong>{{app_name}}</strong> is now confirmed. We can't wait to welcome you!</p>
 
@@ -202,12 +216,12 @@ HTML;
 
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf5e6;border-radius:10px;margin:0 0 20px;">
             <tr>
-              <td width="50%" style="padding:16px 20px;border-right:1px solid #efe1c2;">
+              <td class="rp-stack" width="50%" style="padding:16px 20px;border-right:1px solid #efe1c2;vertical-align:top;">
                 <p style="margin:0 0 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#8a7c6a;">📅 Tour date</p>
                 <p style="margin:0;font-size:16px;font-weight:bold;">{{tour_date}}</p>
                 <p style="margin:2px 0 0;font-size:13px;color:#6f6152;">{{tour_time}}</p>
               </td>
-              <td width="50%" style="padding:16px 20px;">
+              <td class="rp-stack rp-stack-next" width="50%" style="padding:16px 20px;vertical-align:top;">
                 <p style="margin:0 0 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#8a7c6a;">👥 Guests</p>
                 <p style="margin:0;font-size:16px;font-weight:bold;">{{guests}} total</p>
                 <p style="margin:2px 0 0;font-size:13px;color:#6f6152;">{{adults}} adults · {{children}} children</p>
@@ -220,7 +234,7 @@ HTML;
 
           <p style="margin:0 0 16px;font-size:14px;"><strong>Payment:</strong> {{payment_method}}</p>
           {{bank_details}}
-          <p style="margin:0 0 24px;line-height:1.6;font-size:14px;">Please be ready 10 minutes before your pick-up time. Any questions? Just reply to this email or reach us at <strong>{{phone}}</strong>.</p>
+          <p style="margin:0 0 24px;line-height:1.6;font-size:14px;">Please be ready 10 minutes before your pick-up time. Any questions? Just reply to this email or reach us at <strong>{{contact_phone}}</strong>.</p>
 
           <p style="text-align:center;margin:0 0 24px;">
             <a href="{{app_url}}" style="display:inline-block;background:#1f8a70;color:#ffffff;text-decoration:none;padding:14px 30px;border-radius:8px;font-weight:bold;font-size:15px;">Visit our website</a>
@@ -238,17 +252,15 @@ HTML;
 </html>
 HTML;
 
-    public const DEFAULT_COMPLETED_HTML = <<<'HTML'
-<!DOCTYPE html>
-<html lang="en">
+    public const DEFAULT_COMPLETED_HTML = self::HEAD_HTML.<<<'HTML'
 <body style="margin:0;padding:0;background:#e8e3d8;font-family:Arial,Helvetica,sans-serif;color:#47392a;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8e3d8;padding:24px 12px;">
-    <tr><td align="center">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8e3d8;">
+    <tr><td class="rp-outer" align="center" style="padding:24px 12px;">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fdf0da;border-radius:14px;overflow:hidden;">
         <tr><td style="background:#c34a24;padding:24px 28px;text-align:center;">
           <img src="{{logo_url}}" alt="{{app_name}}" width="140" style="max-width:140px;height:auto;">
         </td></tr>
-        <tr><td style="padding:28px;">
+        <tr><td class="rp-px" style="padding:28px;">
           <h1 style="margin:0 0 8px;font-size:24px;color:#c34a24;">Thank you for travelling with us! 🎉</h1>
           <p style="margin:0 0 22px;line-height:1.6;font-size:15px;">Dear <strong>{{customer_name}}</strong>, we hope you had an unforgettable time on your <strong>{{app_name}}</strong> adventure. It was a joy to have you with us!</p>
 
@@ -281,17 +293,15 @@ HTML;
 </html>
 HTML;
 
-    public const DEFAULT_CANCELLED_HTML = <<<'HTML'
-<!DOCTYPE html>
-<html lang="en">
+    public const DEFAULT_CANCELLED_HTML = self::HEAD_HTML.<<<'HTML'
 <body style="margin:0;padding:0;background:#e8e3d8;font-family:Arial,Helvetica,sans-serif;color:#47392a;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8e3d8;padding:24px 12px;">
-    <tr><td align="center">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8e3d8;">
+    <tr><td class="rp-outer" align="center" style="padding:24px 12px;">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fdf0da;border-radius:14px;overflow:hidden;">
         <tr><td style="background:#8a5a4a;padding:24px 28px;text-align:center;">
           <img src="{{logo_url}}" alt="{{app_name}}" width="140" style="max-width:140px;height:auto;">
         </td></tr>
-        <tr><td style="padding:28px;">
+        <tr><td class="rp-px" style="padding:28px;">
           <h1 style="margin:0 0 8px;font-size:24px;color:#b3402a;">Your booking has been cancelled</h1>
           <p style="margin:0 0 22px;line-height:1.6;font-size:15px;">Hi <strong>{{customer_name}}</strong>, this is to confirm that your booking with <strong>{{app_name}}</strong> has been cancelled. If this was a mistake or you'd like to rebook, we're here to help.</p>
 
@@ -305,11 +315,11 @@ HTML;
 
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf5e6;border-radius:10px;margin:0 0 20px;">
             <tr>
-              <td width="50%" style="padding:16px 20px;border-right:1px solid #efe1c2;">
+              <td class="rp-stack" width="50%" style="padding:16px 20px;border-right:1px solid #efe1c2;vertical-align:top;">
                 <p style="margin:0 0 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#8a7c6a;">📅 Tour date</p>
                 <p style="margin:0;font-size:16px;font-weight:bold;">{{tour_date}}</p>
               </td>
-              <td width="50%" style="padding:16px 20px;">
+              <td class="rp-stack rp-stack-next" width="50%" style="padding:16px 20px;vertical-align:top;">
                 <p style="margin:0 0 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#8a7c6a;">👥 Guests</p>
                 <p style="margin:0;font-size:16px;font-weight:bold;">{{guests}} total</p>
               </td>
@@ -402,10 +412,11 @@ HTML;
                 $addOns .= '<div style="font-size:12px;color:#c34a24;margin-top:2px;">+ '.e($a['name'] ?? '').' ('.$usd($a['price'] ?? 0).')</div>';
             }
             $price = $lineOriginal !== null
-                ? '<td align="right" style="padding:12px 16px;border-bottom:1px solid #e6ddc7;font-weight:bold;white-space:nowrap;">'.$usd($lineOriginal).'</td>'
-                : '<td style="border-bottom:1px solid #e6ddc7;"></td>';
+                ? '<td align="right" style="padding:12px 16px 0 8px;vertical-align:top;font-weight:bold;white-space:nowrap;">'.$usd($lineOriginal).'</td>'
+                : '<td></td>';
 
-            return '<tr><td style="padding:12px 16px;border-bottom:1px solid #e6ddc7;">🎫&nbsp;&nbsp;<strong style="font-size:15px;">'.$name.'</strong>'.$badge.$date.$guestsLine.$addOns.'</td>'.$price.'</tr>';
+            return '<tr><td width="100%" style="padding:12px 0 0 16px;vertical-align:top;">🎫&nbsp;&nbsp;<strong style="font-size:15px;">'.$name.'</strong>'.$badge.'</td>'.$price.'</tr>'
+                .'<tr><td colspan="2" style="padding:0 16px 12px;border-bottom:1px solid #e6ddc7;">'.$date.$guestsLine.$addOns.'</td></tr>';
         })->implode('');
 
         // Pricing footer: Original subtotal → Tour promo → Group discount → Add-ons → Total.
@@ -530,7 +541,7 @@ HTML;
         $bankDetails = '';
         $bk = $this->settings->group('booking');
         if ($b->payment_method === 'bank' && (! empty($bk['bank_account_number']) || ! empty($bk['bank_name']))) {
-            $row = fn ($label, $value) => $value ? '<tr><td style="padding:6px 16px;color:#6f6152;">'.e($label).'</td><td align="right" style="padding:6px 16px;font-weight:bold;">'.e($value).'</td></tr>' : '';
+            $row = fn ($label, $value) => $value ? '<tr><td style="padding:6px 0 6px 16px;color:#6f6152;vertical-align:baseline;white-space:nowrap;">'.e($label).'</td><td align="right" style="padding:6px 16px 6px 12px;vertical-align:baseline;word-break:break-word;font-weight:bold;">'.e($value).'</td></tr>' : '';
             $bankDetails = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;border:1px solid #e6ddc7;border-radius:10px;overflow:hidden;font-size:14px;background:#fbf5e6;">'
                 .'<tr><td colspan="2" style="padding:12px 16px 4px;font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;color:#8a7c6a;">🏦 Bank transfer details</td></tr>'
                 .$row('Bank', $bk['bank_name'] ?? '')
