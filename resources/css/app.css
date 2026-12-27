@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@tabler/icons-webfont/dist/tabler-icons.min.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -9,6 +10,11 @@
     --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
     --font-display: 'Playfair Display', ui-serif, Georgia, serif;
     --font-script: 'Yellowtail', ui-serif, cursive;
+    --font-young: 'Young Serif', ui-serif, Georgia, serif;
+    --font-pirata: 'Pirata One', ui-serif, Georgia, serif;
+    --font-mesquite: 'MesquiteStd', 'Playfair Display', ui-serif, Georgia, serif;
+    --font-stuffing: 'Stuffing', 'Playfair Display', ui-serif, Georgia, serif;
+    --font-runavess: 'Runavess Demo', 'Playfair Display', ui-serif, Georgia, serif;
 
     /* Vintage Saigon palette */
     --color-cream: #fdf0da;
@@ -21,6 +27,42 @@
     --color-mustard: #e7ad3c;
     --color-ink: #47392a;
     --color-line: #e2d2ab;
+}
+
+/* Self-hosted MesquiteStd (Adobe western display face).
+   Drop the font file into public/fonts/ — any one of these formats works. */
+@font-face {
+    font-family: 'MesquiteStd';
+    src:
+        url('/fonts/MesquiteStd.woff2') format('woff2'),
+        url('/fonts/MesquiteStd.woff') format('woff'),
+        url('/fonts/MesquiteStd.otf') format('opentype'),
+        url('/fonts/MesquiteStd.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Self-hosted Stuffing display font. */
+@font-face {
+    font-family: 'Stuffing';
+    src:
+        url('/fonts/Stuffing.woff2') format('woff2'),
+        url('/fonts/stuffing-font/Stuffing-BF6923dab3080d1.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Self-hosted Runavess Demo display font. */
+@font-face {
+    font-family: 'Runavess Demo';
+    src:
+        url('/fonts/Runavess.woff2') format('woff2'),
+        url('/fonts/runavess-font/RunavessDemoRegular-0vqdz.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
 }
 
 /* Smooth in-page anchor scrolling for the landing nav. */

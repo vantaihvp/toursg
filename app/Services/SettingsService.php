@@ -23,10 +23,12 @@ class SettingsService
             'general' => [
                 'site_name' => 'The Retro Paths',
                 'tagline' => 'Saigon Vintage Tours',
-                'contact_email' => 'hello@theretropaths.test',
-                'contact_phone' => '+84 90 000 0000',
+                'contact_email' => 'theretropaths@gmail.com',
+                'contact_phone' => '+84 813.50.60.13',
                 'address' => 'District 1, Ho Chi Minh City',
                 'social' => ['whatsapp' => '', 'instagram' => '', 'tripadvisor' => '', 'facebook' => ''],
+                'lazy_load' => true, // lazy-load public images
+                'ga_id' => '', // Google Analytics 4 measurement ID (G-XXXXXXX)
             ],
             'mail' => [
                 'mailer' => env('MAIL_MAILER', 'log'),
@@ -42,6 +44,42 @@ class SettingsService
             'booking' => [
                 'price_per_person' => 185,
                 'currency' => 'USD',
+                'vnd_rate' => 25000, // 1 USD = N VND (for the VND total on the booking page)
+                'tour_time' => '6:30 PM – 10:00 PM',
+                'pickup' => 'District 1',
+                // Bank transfer instructions shown when "bank" is chosen.
+                'bank_name' => '',
+                'bank_account_name' => '',
+                'bank_account_number' => '',
+                'bank_note' => '',
+            ],
+            'recaptcha' => [
+                'enabled' => false,
+                'site_key' => '',
+                'secret_key' => '',
+                'min_score' => 0.5, // v3 score threshold (0..1)
+            ],
+            'seo' => [
+                'title' => '',
+                'description' => '',
+                'keywords' => '',
+                'image' => '',
+            ],
+            'email' => [
+                // Subjects support {{reference}} (and any other token).
+                'confirm_subject' => \App\Services\EmailTemplateService::DEFAULT_SUBJECT,
+                'admin_subject' => \App\Services\EmailTemplateService::DEFAULT_SUBJECT,
+                // Full HTML templates (admin-editable). Empty => built-in default.
+                'confirm_html' => \App\Services\EmailTemplateService::DEFAULT_CONFIRM_HTML,
+                'admin_html' => \App\Services\EmailTemplateService::DEFAULT_ADMIN_HTML,
+                // Customer emails sent when the admin changes a booking's status.
+                'status_emails' => true, // master switch for status-change emails
+                'confirmed_subject' => \App\Services\EmailTemplateService::DEFAULT_SUBJECT,
+                'confirmed_html' => \App\Services\EmailTemplateService::DEFAULT_CONFIRMED_HTML,
+                'completed_subject' => \App\Services\EmailTemplateService::DEFAULT_SUBJECT,
+                'completed_html' => \App\Services\EmailTemplateService::DEFAULT_COMPLETED_HTML,
+                'cancelled_subject' => \App\Services\EmailTemplateService::DEFAULT_SUBJECT,
+                'cancelled_html' => \App\Services\EmailTemplateService::DEFAULT_CANCELLED_HTML,
             ],
         ];
     }

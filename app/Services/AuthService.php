@@ -55,6 +55,28 @@ class AuthService
         return $user;
     }
 
+    /**
+     * Update the authenticated user's own profile. Password is only rotated
+     * when a new one is supplied (already validated against current_password).
+     *
+     * @param  array{name: string, email: string, password?: ?string}  $data
+     */
+    public function updateProfile(User $user, array $data): User
+    {
+        $attributes = [
+            'name' => $data['name'],
+            'email' => $data['email'],
+        ];
+
+        if (! empty($data['password'])) {
+            $attributes['password'] = Hash::make($data['password']);
+        }
+
+        $user->update($attributes);
+
+        return $user->refresh();
+    }
+
     public function logout(Request $request): void
     {
         $this->auth->guard('web')->logout();

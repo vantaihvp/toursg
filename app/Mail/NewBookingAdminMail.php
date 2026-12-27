@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Booking;
+use App\Services\EmailTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -21,15 +22,14 @@ class NewBookingAdminMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "🔔 Đơn đặt tour mới #{$this->booking->reference}",
+            subject: app(EmailTemplateService::class)->subject($this->booking, 'admin_subject', EmailTemplateService::DEFAULT_SUBJECT),
         );
     }
 
     public function content(): Content
     {
         return new Content(
-            markdown: 'mail.booking.admin',
-            with: ['booking' => $this->booking],
+            htmlString: app(EmailTemplateService::class)->renderAdmin($this->booking),
         );
     }
 }

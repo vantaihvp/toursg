@@ -1,0 +1,20 @@
+# ============================================================
+# Đưa mọi truy cập domain vào thư mục Laravel /public
+# Dùng khi document root KHÔNG trỏ thẳng được vào /public
+# (ví dụ giải nén cả app vào public_html).
+# Nếu đã đổi Document Root sang /public thì file này không cần thiết.
+# ============================================================
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Chuyển mọi request (chưa nằm trong /public) vào thư mục public.
+    # Các file/thư mục nhạy cảm (.env, app, config, storage, vendor...)
+    # không tồn tại bên trong /public nên tự động trả 404 -> an toàn.
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Lớp bảo vệ phụ: chặn đọc trực tiếp .env
+<Files .env>
+    Require all denied
+</Files>

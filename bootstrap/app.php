@@ -16,6 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // Enable Sanctum cookie-based (stateful) authentication for the first-party SPA.
         $middleware->statefulApi();
 
+        // Honour X-Forwarded-* so the app builds https:// URLs when it sits
+        // behind a tunnel/proxy (Cloudflare quick tunnel, ngrok, a load balancer).
+        // Without this the page loads over https but asset URLs come out http,
+        // and the browser blocks them as mixed content.
+        $middleware->trustProxies(at: '*');
+
         // Route-level RBAC guard, e.g. ->middleware('role:admin').
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,

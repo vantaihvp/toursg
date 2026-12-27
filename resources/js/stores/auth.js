@@ -47,6 +47,11 @@ export const useAuthStore = defineStore('auth', {
             }
         },
 
+        async updateProfile(payload) {
+            this.user = await authApi.updateProfile(payload);
+            return this.user;
+        },
+
         async logout() {
             try {
                 await authApi.logout();

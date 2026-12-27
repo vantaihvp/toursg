@@ -17,6 +17,10 @@ export default {
         const { data } = await http.get(`/api/bookings/${id}`);
         return data.data;
     },
+    async getByReference(reference) {
+        const { data } = await http.get(`/api/bookings/ref/${reference}`);
+        return data.data;
+    },
     async updateStatus(id, status) {
         await ensureCsrfCookie();
         const { data } = await http.patch(`/api/bookings/${id}`, { status });

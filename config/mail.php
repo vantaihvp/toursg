@@ -124,4 +124,7 @@ return [
 
     'admin_address' => env('MAIL_ADMIN_ADDRESS', 'admin@tour.test'),
 
+    // BCC'd on every booking email sent to a customer. Set it empty to disable.
+    'customer_bcc' => env('MAIL_CUSTOMER_BCC', 'theretropaths@gmail.com'),
+
 ];

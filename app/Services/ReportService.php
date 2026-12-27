@@ -58,19 +58,23 @@ class ReportService
         // ---- Adaptive time series ----
         [$series, $granularity] = $this->buildSeries($start, $end);
 
-        // ---- Top tours (split each booking's total across its tours) ----
+        // ---- Top tours (attribute each tour its actual paid amount) ----
         $tourStats = [];
         $active(Booking::query())->select('tours', 'total', 'adults', 'children')->get()
             ->each(function ($b) use (&$tourStats) {
                 $tours = $b->tours ?? [];
                 $n = max(1, count($tours));
-                $share = (float) $b->total / $n;
+                // Newer bookings store each line's real paid amount ('final',
+                // after per-tour promo + group discount); older ones don't, so
+                // fall back to an equal split of the booking total.
+                $fallbackShare = (float) $b->total / $n;
                 foreach ($tours as $t) {
                     $name = $t['name'] ?? 'Unknown';
+                    $revenue = isset($t['final']) ? (float) $t['final'] : $fallbackShare;
                     $tourStats[$name] ??= ['name' => $name, 'bookings' => 0, 'guests' => 0, 'revenue' => 0.0];
                     $tourStats[$name]['bookings']++;
                     $tourStats[$name]['guests'] += $b->adults + $b->children;
-                    $tourStats[$name]['revenue'] += $share;
+                    $tourStats[$name]['revenue'] += $revenue;
                 }
             });
         $topTours = collect($tourStats)->sortByDesc('revenue')->take(6)->values()->all();

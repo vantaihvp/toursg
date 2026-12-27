@@ -3,6 +3,8 @@ import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import tourApi from '../services/tourApi';
 import { useHead } from '../composables/useHead';
+import { imgLoading } from '../siteConfig';
+import { stripHtml } from '../utils/html';
 
 const items = ref([]);
 const loading = ref(true);
@@ -74,7 +76,7 @@ onMounted(async () => {
                 class="group overflow-hidden rounded-2xl border border-line bg-cream-soft shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
             >
                 <div class="relative h-48 overflow-hidden">
-                    <img v-if="tour.image_url" :src="tour.image_url" :alt="tour.name" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    <img v-if="tour.image_url" :src="tour.image_url" :alt="tour.name" :loading="imgLoading" decoding="async" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                     <div v-else class="flex h-full items-center justify-center" :style="{ background: placeholder(tour).bg }">
                         <span style="font-size:72px">{{ placeholder(tour).emoji }}</span>
                     </div>
@@ -82,7 +84,7 @@ onMounted(async () => {
                 </div>
                 <div class="p-5">
                     <h2 class="font-display text-xl font-bold text-teal-ink transition group-hover:text-rust">{{ tour.name }}</h2>
-                    <p class="mt-2 line-clamp-2 text-sm text-ink/70">{{ tour.description || 'Một hành trình vintage đáng nhớ qua Sài Gòn.' }}</p>
+                    <p class="mt-2 line-clamp-2 text-sm text-ink/70">{{ stripHtml(tour.description) || 'Một hành trình vintage đáng nhớ qua Sài Gòn.' }}</p>
                     <div class="mt-4 flex items-center justify-between">
                         <span class="font-display text-lg font-bold text-rust">{{ tour.price_formatted }}</span>
                         <span class="inline-flex items-center gap-1 text-xs font-bold tracking-widest text-teal-ink">VIEW TOUR <span class="transition group-hover:translate-x-1">→</span></span>

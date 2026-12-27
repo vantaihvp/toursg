@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onActivated, onMounted, ref } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import postApi from '../services/postApi';
 import { useHead } from '../composables/useHead';
@@ -17,15 +17,29 @@ useHead(() => ({
     noindex: post.value?.noindex,
 }));
 
-onMounted(async () => {
+// PublicLayout keeps this page alive, so opening another post reuses this
+// instance and onMounted never fires again. Track what we actually loaded and
+// refetch on activation whenever the slug changed.
+const loadedSlug = ref(null);
+
+async function load() {
+    const slug = route.params.slug;
+    if (slug === loadedSlug.value) return; // already showing this post
+    loading.value = true;
+    notFound.value = false;
     try {
-        post.value = await postApi.getBySlug(route.params.slug);
+        post.value = await postApi.getBySlug(slug);
+        loadedSlug.value = slug;
     } catch (e) {
         if (e.response?.status === 404) notFound.value = true;
     } finally {
         loading.value = false;
     }
-});
+}
+
+onMounted(load);
+// Fires when a cached instance is shown again — refetch only if the slug changed.
+onActivated(load);
 </script>
 
 <template>
@@ -73,4 +87,14 @@ onMounted(async () => {
 .blog-content :deep(ol) { list-style: decimal; padding-left: 1.5em; margin: 0.8em 0; }
 .blog-content :deep(blockquote) { border-left: 4px solid #3a8b81; padding-left: 1em; font-style: italic; color: #6b5d4a; margin: 1em 0; }
 .blog-content :deep(a) { color: #c34a24; text-decoration: underline; }
+/* Tables from the rich-text editor. Full width on desktop; below sm the table
+   becomes its own scroll container so a wide table cannot force the whole page
+   to scroll sideways. */
+.blog-content :deep(table) { width: 100%; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; }
+.blog-content :deep(th), .blog-content :deep(td) { border: 1px solid #e2d2ab; padding: 0.55em 0.8em; vertical-align: top; }
+.blog-content :deep(th) { background: #fbf5e6; color: #1e5b53; font-weight: 700; text-align: left; }
+.blog-content :deep(tbody tr:nth-child(even)) { background: rgba(251, 245, 230, 0.5); }
+@media (max-width: 640px) {
+    .blog-content :deep(table) { display: block; overflow-x: auto; }
+}
 </style>

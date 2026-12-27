@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Booking;
+use App\Services\EmailTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -21,15 +22,14 @@ class BookingConfirmationMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Xác nhận đặt tour #{$this->booking->reference} — The Retro Paths",
+            subject: app(EmailTemplateService::class)->subject($this->booking, 'confirm_subject', EmailTemplateService::DEFAULT_SUBJECT),
         );
     }
 
     public function content(): Content
     {
         return new Content(
-            markdown: 'mail.booking.confirmation',
-            with: ['booking' => $this->booking],
+            htmlString: app(EmailTemplateService::class)->renderConfirmation($this->booking),
         );
     }
 }

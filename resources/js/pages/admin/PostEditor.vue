@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { useToast } from '../../composables/useToast';
+import { useI18n } from '../../i18n';
 import postApi from '../../services/postApi';
 import AppIcon from '../../components/AppIcon.vue';
 import RichTextEditor from '../../components/RichTextEditor.vue';
@@ -12,6 +13,7 @@ import SeoMetaBox from '../../components/cms/SeoMetaBox.vue';
 const props = defineProps({ id: { type: [String, Number], default: null } });
 const router = useRouter();
 const toast = useToast();
+const { t } = useI18n();
 
 const isEdit = computed(() => props.id != null);
 const loading = ref(false);
@@ -34,7 +36,7 @@ function slugify(s) {
         .replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd')
         .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
-watch(() => form.title, (t) => { if (!slugEdited.value) form.slug = slugify(t); });
+watch(() => form.title, (v) => { if (!slugEdited.value) form.slug = slugify(v); });
 
 onMounted(async () => {
     if (!isEdit.value) return;
@@ -51,7 +53,7 @@ onMounted(async () => {
         slugEdited.value = true;
         featuredUrl.value = p.image_url;
     } catch {
-        toast.error('Không tải được bài viết.');
+        toast.error(t('postEditor.loadFailed'));
         router.push('/admin/posts');
     } finally {
         loading.value = false;
@@ -63,12 +65,12 @@ function addTag() {
     if (v && !form.tags.includes(v)) form.tags.push(v);
     tagInput.value = '';
 }
-function removeTag(t) { form.tags = form.tags.filter((x) => x !== t); }
+function removeTag(tag) { form.tags = form.tags.filter((x) => x !== tag); }
 
 const statusMeta = computed(() =>
     form.status === 'published'
-        ? { label: 'Đã đăng', cls: 'bg-emerald-100 text-emerald-700' }
-        : { label: 'Bản nháp', cls: 'bg-amber-100 text-amber-700' },
+        ? { label: t('postEditor.statusPublished'), cls: 'bg-emerald-100 text-emerald-700' }
+        : { label: t('postEditor.statusDraft'), cls: 'bg-amber-100 text-amber-700' },
 );
 
 async function save(status) {
@@ -85,15 +87,15 @@ async function save(status) {
     try {
         if (isEdit.value) {
             await postApi.update(props.id, payload);
-            toast.success(status === 'published' ? 'Đã đăng bài viết.' : 'Đã lưu nháp.');
+            toast.success(status === 'published' ? t('postEditor.publishedToast') : t('postEditor.draftToast'));
         } else {
             const created = await postApi.create(payload);
-            toast.success('Đã tạo bài viết. Bạn có thể thêm ảnh đại diện.');
+            toast.success(t('postEditor.createdImages'));
             router.push(`/admin/posts/${created.id}/edit`);
         }
     } catch (e) {
-        if (e.response?.status === 422) { errors.value = e.response.data.errors ?? {}; toast.error('Kiểm tra lại thông tin.'); }
-        else toast.error(e.response?.data?.message ?? 'Lưu thất bại.');
+        if (e.response?.status === 422) { errors.value = e.response.data.errors ?? {}; toast.error(t('postEditor.checkInfo')); }
+        else toast.error(e.response?.data?.message ?? t('postEditor.saveFailed'));
     } finally {
         saving.value = false;
     }
@@ -104,12 +106,12 @@ async function onUpload(file) {
     try {
         const p = await postApi.uploadImage(props.id, file);
         featuredUrl.value = p.image_url;
-        toast.success('Đã cập nhật ảnh đại diện.');
-    } catch (e) { toast.error(e.response?.data?.message ?? 'Tải ảnh thất bại.'); }
+        toast.success(t('postEditor.featuredUpdated'));
+    } catch (e) { toast.error(e.response?.data?.message ?? t('postEditor.uploadFailed')); }
     finally { uploading.value = false; }
 }
 async function onRemoveImage() {
-    try { await postApi.deleteImage(props.id); featuredUrl.value = null; } catch { toast.error('Không xoá được ảnh.'); }
+    try { await postApi.deleteImage(props.id); featuredUrl.value = null; } catch { toast.error(t('postEditor.imgDeleteFailed')); }
 }
 </script>
 
@@ -119,29 +121,29 @@ async function onRemoveImage() {
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <RouterLink to="/admin/posts" class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50"><AppIcon name="chevron" class="h-4 w-4 rotate-180" /></RouterLink>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ isEdit ? 'Chỉnh sửa bài viết' : 'Thêm bài viết mới' }}</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ isEdit ? t('postEditor.editTitle') : t('postEditor.newTitle') }}</h1>
             </div>
         </div>
 
-        <div v-if="loading" class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-400">Đang tải…</div>
+        <div v-if="loading" class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-400">{{ t('common.loading') }}</div>
 
         <div v-else class="grid gap-5 lg:grid-cols-3">
             <!-- ===== MAIN ===== -->
             <div class="space-y-5 lg:col-span-2">
                 <!-- Title + permalink -->
                 <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-                    <input v-model="form.title" type="text" placeholder="Nhập tiêu đề bài viết" class="w-full border-0 border-b border-transparent px-1 py-2 text-2xl font-bold text-slate-900 placeholder:text-slate-300 focus:border-indigo-300 focus:outline-none" />
+                    <input v-model="form.title" type="text" :placeholder="t('postEditor.titlePh')" class="w-full border-0 border-b border-transparent px-1 py-2 text-2xl font-bold text-slate-900 placeholder:text-slate-300 focus:border-indigo-300 focus:outline-none" />
                     <p v-if="errors.title" class="mt-1 text-xs text-rose-600">{{ errors.title[0] }}</p>
                     <div class="mt-2 flex items-center gap-2 px-1 text-sm text-slate-500">
-                        <span>Đường dẫn:</span>
+                        <span>{{ t('postEditor.slugLabel') }}</span>
                         <span class="text-slate-400">/blog/</span>
                         <template v-if="editingSlug">
                             <input v-model="form.slug" type="text" class="rounded border border-slate-300 px-2 py-0.5 text-sm focus:border-indigo-500 focus:outline-none" @input="slugEdited = true" />
                             <button type="button" class="text-xs font-semibold text-indigo-600" @click="editingSlug = false">OK</button>
                         </template>
                         <template v-else>
-                            <span class="font-medium text-indigo-600">{{ form.slug || 'tu-dong-tao' }}</span>
-                            <button type="button" class="text-xs font-semibold text-indigo-600 hover:underline" @click="editingSlug = true">Sửa</button>
+                            <span class="font-medium text-indigo-600">{{ form.slug || t('postEditor.slugAuto') }}</span>
+                            <button type="button" class="text-xs font-semibold text-indigo-600 hover:underline" @click="editingSlug = true">{{ t('common.edit') }}</button>
                         </template>
                     </div>
                     <p v-if="errors.slug" class="mt-1 px-1 text-xs text-rose-600">{{ errors.slug[0] }}</p>
@@ -151,8 +153,8 @@ async function onRemoveImage() {
                 <RichTextEditor v-model="form.content" />
 
                 <!-- Excerpt -->
-                <MetaBox title="Tóm tắt (Excerpt)">
-                    <textarea v-model="form.excerpt" rows="2" placeholder="Đoạn tóm tắt hiển thị ở trang danh sách blog…" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"></textarea>
+                <MetaBox :title="t('postEditor.excerptBox')">
+                    <textarea v-model="form.excerpt" rows="2" :placeholder="t('postEditor.excerptPh')" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"></textarea>
                 </MetaBox>
 
                 <!-- SEO -->
@@ -171,39 +173,39 @@ async function onRemoveImage() {
             <!-- ===== SIDEBAR ===== -->
             <div class="space-y-5">
                 <!-- Publish -->
-                <MetaBox title="Đăng bài">
+                <MetaBox :title="t('postEditor.publishBox')">
                     <div class="space-y-3">
                         <div class="flex items-center justify-between text-sm">
-                            <span class="text-slate-500">Trạng thái</span>
+                            <span class="text-slate-500">{{ t('postEditor.status') }}</span>
                             <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" :class="statusMeta.cls">{{ statusMeta.label }}</span>
                         </div>
                         <div>
-                            <label class="mb-1 block text-xs font-medium text-slate-500">Ngày đăng</label>
+                            <label class="mb-1 block text-xs font-medium text-slate-500">{{ t('postEditor.publishDate') }}</label>
                             <input v-model="form.published_at" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
                         </div>
                         <div class="flex flex-col gap-2 border-t border-slate-100 pt-3">
-                            <button type="button" :disabled="saving" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60" @click="save('draft')">Lưu nháp</button>
+                            <button type="button" :disabled="saving" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60" @click="save('draft')">{{ t('postEditor.saveDraft') }}</button>
                             <button type="button" :disabled="saving" class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:opacity-60" @click="save('published')">
                                 <span v-if="saving" class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
-                                {{ form.status === 'published' && isEdit ? 'Cập nhật' : 'Đăng' }}
+                                {{ form.status === 'published' && isEdit ? t('postEditor.updateBtn') : t('postEditor.publishBtn') }}
                             </button>
                         </div>
                     </div>
                 </MetaBox>
 
                 <!-- Category & Tags -->
-                <MetaBox title="Danh mục & Thẻ">
+                <MetaBox :title="t('postEditor.catTags')">
                     <div class="space-y-3">
                         <div>
-                            <label class="mb-1 block text-xs font-medium text-slate-500">Danh mục</label>
-                            <input v-model="form.category" type="text" placeholder="VD: Cẩm nang" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+                            <label class="mb-1 block text-xs font-medium text-slate-500">{{ t('postEditor.category') }}</label>
+                            <input v-model="form.category" type="text" :placeholder="t('postEditor.categoryPh')" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
                         </div>
                         <div>
-                            <label class="mb-1 block text-xs font-medium text-slate-500">Thẻ (Tags)</label>
-                            <input v-model="tagInput" type="text" placeholder="Nhập thẻ rồi Enter" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" @keydown.enter.prevent="addTag" @keydown="(e) => e.key === ',' && (e.preventDefault(), addTag())" />
+                            <label class="mb-1 block text-xs font-medium text-slate-500">{{ t('postEditor.tags') }}</label>
+                            <input v-model="tagInput" type="text" :placeholder="t('postEditor.tagsPh')" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" @keydown.enter.prevent="addTag" @keydown="(e) => e.key === ',' && (e.preventDefault(), addTag())" />
                             <div v-if="form.tags.length" class="mt-2 flex flex-wrap gap-1.5">
-                                <span v-for="t in form.tags" :key="t" class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
-                                    {{ t }} <button type="button" class="text-indigo-400 hover:text-indigo-600" @click="removeTag(t)">✕</button>
+                                <span v-for="tg in form.tags" :key="tg" class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+                                    {{ tg }} <button type="button" class="text-indigo-400 hover:text-indigo-600" @click="removeTag(tg)">✕</button>
                                 </span>
                             </div>
                         </div>
@@ -211,7 +213,7 @@ async function onRemoveImage() {
                 </MetaBox>
 
                 <!-- Featured image -->
-                <FeaturedImageBox :image-url="featuredUrl" :uploading="uploading" :disabled="!isEdit" hint="Lưu bài viết trước khi thêm ảnh." @upload="onUpload" @remove="onRemoveImage" />
+                <FeaturedImageBox :image-url="featuredUrl" :uploading="uploading" :disabled="!isEdit" :hint="t('postEditor.saveFirst')" @upload="onUpload" @remove="onRemoveImage" />
             </div>
         </div>
     </div>

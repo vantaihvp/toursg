@@ -30,3 +30,6 @@ Thumbs.db
 /storage/app/public/tours
 /public/storage
 /storage/app/public/posts
+
+# DB dumps contain customer data, password hashes and mail credentials
+/database/dumps

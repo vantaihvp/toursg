@@ -48,6 +48,14 @@ export default {
         return data.data; // tour (featured) or image (album)
     },
 
+    async uploadIcon(tourId, file) {
+        await ensureCsrfCookie();
+        const form = new FormData();
+        form.append('file', file);
+        const { data } = await http.post(`/api/tours/${tourId}/icon`, form);
+        return data.url; // public URL to store in the row's icon field
+    },
+
     async deleteImage(tourId, imageId) {
         await ensureCsrfCookie();
         await http.delete(`/api/tours/${tourId}/images/${imageId}`);

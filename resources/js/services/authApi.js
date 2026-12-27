@@ -25,4 +25,10 @@ export default {
         const { data } = await http.get('/api/auth/me');
         return data.data;
     },
+
+    async updateProfile(payload) {
+        await ensureCsrfCookie();
+        const { data } = await http.patch('/api/auth/profile', payload);
+        return data.data;
+    },
 };

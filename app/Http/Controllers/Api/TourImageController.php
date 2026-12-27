@@ -7,6 +7,7 @@ use App\Http\Resources\TourImageResource;
 use App\Http\Resources\TourResource;
 use App\Models\Tour;
 use App\Models\TourImage;
+use App\Support\ApiCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -39,6 +40,7 @@ class TourImageController extends Controller
                 Storage::disk('public')->delete($tour->image);
             }
             $tour->update(['image' => $path]);
+            ApiCache::bumpTours();
 
             return (new TourResource($tour->load('images')))->response();
         }
@@ -49,8 +51,27 @@ class TourImageController extends Controller
             'alt' => $request->input('alt'),
             'position' => (int) $tour->images()->max('position') + 1,
         ]);
+        ApiCache::bumpTours();
 
         return (new TourImageResource($image))->response()->setStatusCode(201);
+    }
+
+    /**
+     * Upload a small icon image for a detail-content row (facts / highlights /
+     * itinerary / inclusions). Returns the public URL to store in the row's
+     * `icon` field; the file lives under tours/{id}/icons/.
+     */
+    public function uploadIcon(Request $request, Tour $tour): JsonResponse
+    {
+        $this->authorize('update', $tour);
+
+        $request->validate([
+            'file' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048'],
+        ]);
+
+        $path = $request->file('file')->store("tours/{$tour->id}/icons", 'public');
+
+        return response()->json(['url' => Storage::disk('public')->url($path)]);
     }
 
     /**
@@ -63,6 +84,7 @@ class TourImageController extends Controller
 
         Storage::disk('public')->delete($image->path);
         $image->delete();
+        ApiCache::bumpTours();
 
         return response()->json(status: 204);
     }
@@ -77,6 +99,7 @@ class TourImageController extends Controller
         if ($tour->image) {
             Storage::disk('public')->delete($tour->image);
             $tour->update(['image' => null]);
+            ApiCache::bumpTours();
         }
 
         return response()->json(status: 204);

@@ -1,8 +1,9 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import tourApi from '../services/tourApi';
+import momentApi from '../services/momentApi';
 import { useHead } from '../composables/useHead';
+import { imgLoading } from '../siteConfig';
 
 const loading = ref(true);
 const photos = ref([]);
@@ -27,13 +28,10 @@ useHead(() => ({
 
 onMounted(async () => {
     try {
-        const res = await tourApi.list({ per_page: 100 });
-        const out = [];
-        for (const t of res.data ?? []) {
-            if (t.image_url) out.push({ url: t.image_url, title: t.name, slug: t.slug });
-            for (const img of t.images ?? []) out.push({ url: img.url, title: t.name, slug: t.slug });
-        }
-        photos.value = out;
+        const res = await momentApi.list();
+        photos.value = (res.data ?? [])
+            .filter((m) => m.image_url)
+            .map((m) => ({ url: m.image_url, title: m.caption || 'From our journeys' }));
     } finally {
         loading.value = false;
     }
@@ -64,7 +62,7 @@ const hasPhotos = computed(() => photos.value.length > 0);
                 @click="lightbox = p"
             >
                 <div class="relative overflow-hidden">
-                    <img :src="p.url" :alt="p.title" class="w-full object-cover transition duration-500 group-hover:scale-105" />
+                    <img :src="p.url" :alt="p.title" :loading="imgLoading" decoding="async" class="w-full object-cover transition duration-500 group-hover:scale-105" />
                     <div class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/60 to-transparent p-3 opacity-0 transition group-hover:opacity-100">
                         <p class="text-sm font-semibold text-white">{{ p.title }}</p>
                     </div>
@@ -97,7 +95,7 @@ const hasPhotos = computed(() => photos.value.length > 0);
         <Transition enter-active-class="transition" enter-from-class="opacity-0" leave-active-class="transition" leave-to-class="opacity-0">
             <div v-if="lightbox" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/80 p-6" @click="lightbox = null">
                 <img :src="lightbox.url" class="max-h-[85vh] max-w-full rounded-lg shadow-2xl" :alt="lightbox.title" />
-                <RouterLink :to="`/tours/${lightbox.slug}`" class="mt-4 rounded-md bg-rust px-5 py-2 text-sm font-bold text-cream-soft" @click.stop>{{ lightbox.title }} →</RouterLink>
+                <p class="mt-4 font-script text-2xl text-cream-soft">{{ lightbox.title }}</p>
             </div>
         </Transition>
     </div>

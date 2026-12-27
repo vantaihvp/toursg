@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import postApi from '../services/postApi';
 import { useHead } from '../composables/useHead';
+import { imgLoading } from '../siteConfig';
 
 const posts = ref([]);
 const loading = ref(true);
@@ -46,7 +47,7 @@ onMounted(async () => {
                 class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-cream-soft shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
             >
                 <div class="relative h-44 overflow-hidden">
-                    <img v-if="post.image_url" :src="post.image_url" :alt="post.title" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    <img v-if="post.image_url" :src="post.image_url" :alt="post.title" :loading="imgLoading" decoding="async" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                     <div v-else class="flex h-full items-center justify-center" :style="{ background: BGS[i % BGS.length] }"><span style="font-size:56px">📰</span></div>
                     <span v-if="post.category" class="absolute left-3 top-3 rounded-full bg-rust px-3 py-1 text-xs font-bold text-cream-soft shadow">{{ post.category }}</span>
                 </div>

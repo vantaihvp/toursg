@@ -1,14 +1,16 @@
 <script setup>
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useAuthStore } from '../../stores/auth';
 import { useToast } from '../../composables/useToast';
+import { useI18n } from '../../i18n';
 import postApi from '../../services/postApi';
 import AppIcon from '../../components/AppIcon.vue';
 import Badge from '../../components/ui/Badge.vue';
 import Pagination from '../../components/ui/Pagination.vue';
 
+const { t } = useI18n();
 const PER_PAGE = 10;
 const auth = useAuthStore();
 const { isAdmin } = storeToRefs(auth);
@@ -63,33 +65,33 @@ async function doDelete() {
     deleting.value = p.id;
     try {
         await postApi.remove(p.id);
-        toast.success('Đã xoá bài viết.');
+        toast.success(t('posts.deleted'));
         if (posts.value.length === 1 && page.value > 1) page.value -= 1;
         load();
     } catch (e) {
-        toast.error(e.response?.data?.message ?? 'Không xoá được.');
+        toast.error(e.response?.data?.message ?? t('common.deleteFailed'));
     } finally {
         deleting.value = null;
         confirm.value = null;
     }
 }
 
-const tabs = [
-    { id: 'all', label: 'Tất cả' },
-    { id: 'published', label: 'Đã đăng' },
-    { id: 'draft', label: 'Bản nháp' },
-];
+const tabs = computed(() => [
+    { id: 'all', label: t('posts.tabAll') },
+    { id: 'published', label: t('posts.tabPublished') },
+    { id: 'draft', label: t('posts.tabDraft') },
+]);
 </script>
 
 <template>
     <div class="space-y-6">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Bài viết</h1>
-                <p class="mt-1 text-sm text-slate-500">{{ meta?.total ?? 0 }} bài viết</p>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ t('posts.title') }}</h1>
+                <p class="mt-1 text-sm text-slate-500">{{ t('posts.count', { n: meta?.total ?? 0 }) }}</p>
             </div>
             <RouterLink to="/admin/posts/create" class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500">
-                <AppIcon name="plus" class="h-4 w-4" /> Viết bài mới
+                <AppIcon name="plus" class="h-4 w-4" /> {{ t('posts.new') }}
             </RouterLink>
         </div>
 
@@ -97,13 +99,13 @@ const tabs = [
             <!-- Toolbar: status tabs + search -->
             <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex gap-4 text-sm">
-                    <button v-for="t in tabs" :key="t.id" class="font-medium transition" :class="tab === t.id ? 'text-indigo-600' : 'text-slate-400 hover:text-slate-600'" @click="pickTab(t.id)">
-                        {{ t.label }} <span class="text-slate-400">({{ counts[t.id] }})</span>
+                    <button v-for="tb in tabs" :key="tb.id" class="font-medium transition" :class="tab === tb.id ? 'text-indigo-600' : 'text-slate-400 hover:text-slate-600'" @click="pickTab(tb.id)">
+                        {{ tb.label }} <span class="text-slate-400">({{ counts[tb.id] }})</span>
                     </button>
                 </div>
                 <div class="relative max-w-xs">
                     <AppIcon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input v-model="search" type="text" placeholder="Tìm bài viết…" class="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
+                    <input v-model="search" type="text" :placeholder="t('posts.searchPh')" class="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
                 </div>
             </div>
 
@@ -111,11 +113,11 @@ const tabs = [
                 <table class="min-w-full text-sm">
                     <thead>
                         <tr class="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                            <th class="px-6 py-3">Tiêu đề</th>
-                            <th class="px-6 py-3">Danh mục</th>
-                            <th class="px-6 py-3">Trạng thái</th>
-                            <th class="px-6 py-3">Ngày</th>
-                            <th class="px-6 py-3 text-right">Thao tác</th>
+                            <th class="px-6 py-3">{{ t('posts.colTitle') }}</th>
+                            <th class="px-6 py-3">{{ t('posts.colCategory') }}</th>
+                            <th class="px-6 py-3">{{ t('posts.colStatus') }}</th>
+                            <th class="px-6 py-3">{{ t('posts.colDate') }}</th>
+                            <th class="px-6 py-3 text-right">{{ t('posts.colActions') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -132,25 +134,25 @@ const tabs = [
                                         </div>
                                         <div class="min-w-0">
                                             <RouterLink :to="`/admin/posts/${p.id}/edit`" class="font-semibold text-slate-900 hover:text-indigo-600">{{ p.title }}</RouterLink>
-                                            <p class="text-xs text-slate-400">bởi {{ p.author?.name ?? '—' }} · /{{ p.slug }}</p>
+                                            <p class="text-xs text-slate-400">{{ t('posts.by') }} {{ p.author?.name ?? '—' }} · /{{ p.slug }}</p>
                                         </div>
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 text-slate-600">{{ p.category || '—' }}</td>
                                 <td class="px-6 py-4">
-                                    <Badge :color="p.status === 'published' ? 'emerald' : 'amber'">{{ p.status === 'published' ? 'Đã đăng' : 'Nháp' }}</Badge>
+                                    <Badge :color="p.status === 'published' ? 'emerald' : 'amber'">{{ p.status === 'published' ? t('posts.statusPublished') : t('posts.statusDraft') }}</Badge>
                                 </td>
                                 <td class="px-6 py-4 text-slate-500">{{ p.published_label || '—' }}</td>
                                 <td class="px-6 py-4">
                                     <div class="flex items-center justify-end gap-1">
-                                        <a v-if="p.status === 'published'" :href="`/blog/${p.slug}`" target="_blank" class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100">Xem</a>
-                                        <RouterLink :to="`/admin/posts/${p.id}/edit`" class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600"><AppIcon name="pencil" class="h-4 w-4" /> Sửa</RouterLink>
-                                        <button v-if="isAdmin" class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-rose-50 hover:text-rose-600" @click="confirm = p"><AppIcon name="trash" class="h-4 w-4" /> Xoá</button>
+                                        <a v-if="p.status === 'published'" :href="`/blog/${p.slug}`" target="_blank" class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100">{{ t('common.view') }}</a>
+                                        <RouterLink :to="`/admin/posts/${p.id}/edit`" class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600"><AppIcon name="pencil" class="h-4 w-4" /> {{ t('common.edit') }}</RouterLink>
+                                        <button v-if="isAdmin" class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-rose-50 hover:text-rose-600" @click="confirm = p"><AppIcon name="trash" class="h-4 w-4" /> {{ t('common.delete') }}</button>
                                     </div>
                                 </td>
                             </tr>
                         </template>
-                        <tr v-else><td colspan="5" class="px-6 py-16 text-center text-sm text-slate-400">Chưa có bài viết nào.</td></tr>
+                        <tr v-else><td colspan="5" class="px-6 py-16 text-center text-sm text-slate-400">{{ t('posts.empty') }}</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -161,11 +163,11 @@ const tabs = [
         <!-- delete confirm -->
         <div v-if="confirm" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" @click.self="confirm = null">
             <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-                <h3 class="text-lg font-bold text-slate-900">Xoá bài viết?</h3>
-                <p class="mt-1 text-sm text-slate-500">Bạn sắp xoá “{{ confirm.title }}”. Hành động này không thể hoàn tác.</p>
+                <h3 class="text-lg font-bold text-slate-900">{{ t('posts.confirmTitle') }}</h3>
+                <p class="mt-1 text-sm text-slate-500">{{ t('posts.confirmBody', { title: confirm.title }) }}</p>
                 <div class="mt-6 flex justify-end gap-3">
-                    <button class="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100" @click="confirm = null">Huỷ</button>
-                    <button class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-60" :disabled="deleting" @click="doDelete">Xoá</button>
+                    <button class="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100" @click="confirm = null">{{ t('common.cancel') }}</button>
+                    <button class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-60" :disabled="deleting" @click="doDelete">{{ t('common.delete') }}</button>
                 </div>
             </div>
         </div>

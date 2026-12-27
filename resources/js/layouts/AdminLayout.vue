@@ -1,25 +1,35 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useAuthStore } from '../stores/auth';
+import { useI18n, availableLocales } from '../i18n';
 import AppIcon from '../components/AppIcon.vue';
 import ToastHost from '../components/ToastHost.vue';
+import contactApi from '../services/contactApi';
+import { unreadContacts, setUnreadContacts } from '../siteConfig';
 
 const auth = useAuthStore();
 const router = useRouter();
 const route = useRoute();
 const { user } = storeToRefs(auth);
+const { t, locale, setLocale } = useI18n();
 
 const sidebarOpen = ref(false);
 
 const nav = computed(() => [
-    { to: '/admin', label: 'Tổng quan', icon: 'dashboard', exact: true },
-    { to: '/admin/tours', label: 'Quản lý tour', icon: 'map', exact: false },
-    { to: '/admin/bookings', label: 'Đơn đặt tour', icon: 'tag', exact: false },
-    { to: '/admin/reports', label: 'Báo cáo', icon: 'chart', exact: false },
-    { to: '/admin/posts', label: 'Bài viết', icon: 'info', exact: false },
-    ...(auth.isAdmin ? [{ to: '/admin/settings', label: 'Cài đặt', icon: 'settings', exact: false }] : []),
+    { to: '/admin', label: t('nav.dashboard'), icon: 'dashboard', exact: true },
+    { to: '/admin/tours', label: t('nav.tours'), icon: 'map', exact: false },
+    { to: '/admin/bookings', label: t('nav.bookings'), icon: 'tag', exact: false },
+    { to: '/admin/reports', label: t('nav.reports'), icon: 'chart', exact: false },
+    { to: '/admin/posts', label: t('nav.posts'), icon: 'info', exact: false },
+    { to: '/admin/slides', label: t('nav.slides'), icon: 'map', exact: false },
+    { to: '/admin/moments', label: t('nav.moments'), icon: 'sparkles', exact: false },
+    { to: '/admin/contacts', label: t('nav.contacts'), icon: 'mail', exact: false, badge: unreadContacts.value },
+    ...(auth.isAdmin ? [
+        { to: '/admin/users', label: t('nav.users'), icon: 'user', exact: false },
+        { to: '/admin/settings', label: t('nav.settings'), icon: 'settings', exact: false },
+    ] : []),
 ]);
 
 function isActive(item) {
@@ -29,18 +39,23 @@ function isActive(item) {
 // Breadcrumb derived from the matched route.
 const crumbs = computed(() => {
     const map = {
-        'admin.dashboard': ['Tổng quan'],
-        'admin.tours': ['Quản lý tour'],
-        'admin.tours.create': ['Quản lý tour', 'Thêm tour'],
-        'admin.tours.edit': ['Quản lý tour', 'Chỉnh sửa'],
-        'admin.bookings': ['Đơn đặt tour'],
-        'admin.reports': ['Báo cáo'],
-        'admin.settings': ['Cài đặt'],
-        'admin.posts': ['Bài viết'],
-        'admin.posts.create': ['Bài viết', 'Viết bài mới'],
-        'admin.posts.edit': ['Bài viết', 'Chỉnh sửa'],
+        'admin.dashboard': ['crumb.dashboard'],
+        'admin.tours': ['crumb.tours'],
+        'admin.tours.create': ['crumb.tours', 'crumb.toursCreate'],
+        'admin.tours.edit': ['crumb.tours', 'crumb.toursEdit'],
+        'admin.bookings': ['crumb.bookings'],
+        'admin.reports': ['crumb.reports'],
+        'admin.settings': ['crumb.settings'],
+        'admin.posts': ['crumb.posts'],
+        'admin.posts.create': ['crumb.posts', 'crumb.postsCreate'],
+        'admin.posts.edit': ['crumb.posts', 'crumb.postsEdit'],
+        'admin.moments': ['crumb.moments'],
+        'admin.slides': ['crumb.slides'],
+        'admin.users': ['crumb.users'],
+        'admin.contacts': ['crumb.contacts'],
+        'admin.profile': ['crumb.profile'],
     };
-    return map[route.name] ?? [];
+    return (map[route.name] ?? []).map((k) => t(k));
 });
 
 const initials = computed(() =>
@@ -56,6 +71,17 @@ async function logout() {
     await auth.logout();
     router.push('/login');
 }
+
+// Prime the unread-contacts badge for content managers.
+onMounted(async () => {
+    if (!auth.canManageContent) return;
+    try {
+        const res = await contactApi.list({ per_page: 1 });
+        setUnreadContacts(res.counts?.unread ?? 0);
+    } catch {
+        // Badge is best-effort.
+    }
+});
 </script>
 
 <template>
@@ -79,13 +105,13 @@ async function logout() {
                     <AppIcon name="pin" class="h-5 w-5 text-white" />
                 </div>
                 <div>
-                    <p class="text-sm font-bold tracking-tight text-white">Tour SG</p>
-                    <p class="text-[11px] text-slate-400">Bảng điều khiển</p>
+                    <p class="text-sm font-bold tracking-tight text-white">{{ t('brand.title') }}</p>
+                    <p class="text-[11px] text-slate-400">{{ t('brand.subtitle') }}</p>
                 </div>
             </div>
 
             <nav class="flex-1 space-y-1 px-3 py-4">
-                <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Menu</p>
+                <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{{ t('nav.menu') }}</p>
                 <RouterLink
                     v-for="item in nav"
                     :key="item.to"
@@ -101,32 +127,43 @@ async function logout() {
                         class="absolute inset-y-1.5 left-0 w-1 rounded-r-full bg-indigo-400"
                     ></span>
                     <AppIcon :name="item.icon" class="h-5 w-5" />
-                    {{ item.label }}
+                    <span class="flex-1">{{ item.label }}</span>
+                    <span
+                        v-if="item.badge"
+                        class="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white"
+                    >{{ item.badge > 99 ? '99+' : item.badge }}</span>
                 </RouterLink>
 
-                <p class="px-3 pb-2 pt-5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Khác</p>
+                <p class="px-3 pb-2 pt-5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{{ t('nav.other') }}</p>
                 <RouterLink
                     to="/"
                     class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
                 >
                     <AppIcon name="external" class="h-5 w-5" />
-                    Xem trang chủ
+                    {{ t('nav.viewSite') }}
                 </RouterLink>
             </nav>
 
             <!-- User card -->
             <div class="border-t border-white/5 p-3">
                 <div class="flex items-center gap-3 rounded-xl bg-white/5 p-3">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-full bg-linear-to-br from-indigo-500 to-violet-500 text-xs font-bold text-white">
-                        {{ initials }}
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-semibold text-white">{{ user?.name }}</p>
-                        <p class="truncate text-[11px] text-slate-400">{{ user?.role_label }}</p>
-                    </div>
+                    <RouterLink
+                        to="/admin/profile"
+                        class="flex min-w-0 flex-1 items-center gap-3 transition hover:opacity-90"
+                        :title="t('nav.profile')"
+                        @click="sidebarOpen = false"
+                    >
+                        <div class="flex h-9 w-9 items-center justify-center rounded-full bg-linear-to-br from-indigo-500 to-violet-500 text-xs font-bold text-white">
+                            {{ initials }}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-semibold text-white">{{ user?.name }}</p>
+                            <p class="truncate text-[11px] text-slate-400">{{ user?.role_label }}</p>
+                        </div>
+                    </RouterLink>
                     <button
                         class="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
-                        title="Đăng xuất"
+                        :title="t('nav.logout')"
                         @click="logout"
                     >
                         <AppIcon name="logout" class="h-5 w-5" />
@@ -157,6 +194,18 @@ async function logout() {
                 </div>
 
                 <div class="flex items-center gap-2">
+                    <!-- Language switcher -->
+                    <div class="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5" :title="t('lang.label')">
+                        <button
+                            v-for="l in availableLocales"
+                            :key="l.code"
+                            class="rounded-md px-2 py-1 text-xs font-bold transition"
+                            :class="locale === l.code ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'"
+                            @click="setLocale(l.code)"
+                        >
+                            {{ l.short }}
+                        </button>
+                    </div>
                     <button class="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100">
                         <AppIcon name="bell" class="h-5 w-5" />
                         <span class="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
